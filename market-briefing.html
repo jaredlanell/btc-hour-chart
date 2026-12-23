@@ -163,28 +163,106 @@ const $=i=>document.getElementById(i),D=864e5,H=36e5;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const link=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 
-/* ---------- saved briefing: December 22, 2026 ---------- */
-const BRIEF={at:Date.UTC(2026,11,22,19,50),
-head:'Stocks slip as chip curbs hit Nvidia',
-lede:'A four-day rally is stalling. Congress sent new AI chip export limits to the president, oil jumped, and the 10-year yield is just above 5% a day before a key inflation report.',
-markets:[
-{n:'S&P 500',v:'7,305.88',c:'-0.58%'},{n:'Nasdaq',v:'24,704.34',c:'-1.24%'},{n:'Dow',v:'49,719.84',c:'-0.15%'},{n:'Bitcoin',v:'$45,277',c:'+1.15%'},
-{n:'10-year yield',v:'5.02%',c:'+0.01 pt'},{n:'Crude oil (WTI)',v:'$84.44',c:'+3.39%'},{n:'Gold',v:'$3,612.90',c:'-0.63%'},{n:'VIX (fear gauge)',v:'17.46',c:'+2.71%'}],
-news:[
-{t:'Congress passes AI chip export limits, 331–0 in the House',w:'The bill now goes to the president. It would require location checks on exported chips and raise penalties, which weighs on chip stocks.',s:'CNBC',u:'https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html',d:'Dec 21'},
-{t:'Nvidia falls more than 4% after a credit downgrade',w:'S&P Global cut its long-term rating to AA- from AA, citing governance and internal controls. Nvidia is big enough to pull the whole Nasdaq with it.',s:'Yahoo Finance',u:'https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-22-dow-sp-500-nasdaq-chip-stocks-090406995.html',d:'Dec 22'},
-{t:'10-year yield holds above 5% as traders bet on a January hike',w:'Markets put the odds of a quarter-point hike on January 27 at about 85%. High yields pressure growth stocks and Bitcoin.',s:'CNBC',u:'https://cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html',d:'Dec 22'},
-{t:'Oil climbs about 3% after tanker attacks near Hormuz',w:'Brent crude rose above $93 on supply fears. Costlier oil feeds inflation, which gives the Fed more reason to hike.',s:'Arbiterz',u:'https://arbiterz.com/oil-prices-today-brent-climbs-to-93-56-wti-hits-84-36',d:'Dec 22'},
-{t:'Consumer confidence drops to 92.2, well below forecasts',w:'The index fell 10.2 points in December. Its expectations part is back under 80, a level tied to recession risk.',s:'Conference Board',u:'https://www.prnewswire.com/news-releases/us-consumer-confidence-retreated-in-december-302973651.html',d:'Dec 22'},
-{t:'Bitcoin funds lose another $217 million',w:'December outflows are near $2 billion, a steady source of selling while Bitcoin holds around $45,000.',s:'Bitcoin.com News',u:'https://news.bitcoin.com/bitcoin-etf/bitcoin-etfs-lose-217m-as-december-outflows-approach-2b',d:'Dec 22'}]};
+/* ---------- saved briefing: December 23, 2026 ---------- */
+const BRIEF={
+"at": 1798055590258,
+"head": "Stocks climb even as inflation stays hot",
+"lede": "Stocks are higher and oil is down more than 3%. But core inflation, the part the Fed watches closely, rose to a three-year high of 3.4%, and traders still expect a rate hike in January.",
+"markets": [
+{
+"n": "S&P 500",
+"v": "7,359.33",
+"c": "+0.56%"
+},
+{
+"n": "Nasdaq",
+"v": "24,951.22",
+"c": "+0.83%"
+},
+{
+"n": "Dow",
+"v": "50,017.97",
+"c": "+0.48%"
+},
+{
+"n": "Bitcoin",
+"v": "$47,071",
+"c": "-1.88%"
+},
+{
+"n": "10-year yield",
+"v": "5.03%",
+"c": "+0.02 pt"
+},
+{
+"n": "Crude oil (WTI)",
+"v": "$81.31",
+"c": "-3.59%"
+},
+{
+"n": "Gold",
+"v": "$3,623.50",
+"c": "+0.45%"
+},
+{
+"n": "VIX (fear gauge)",
+"v": "15.85",
+"c": "-8.65%"
+}
+],
+"news": [
+{
+"t": "Fed’s inflation gauge stays hot at 3.8%",
+"w": "PCE prices eased from 3.9% in October, but core rose to 3.4%, the highest since November 2023. That keeps pressure on the Fed to raise rates again.",
+"s": "Stock Analysis",
+"u": "https://stockanalysis.com/news/us-pce-inflation-november-2026/",
+"d": "Dec 23"
+},
+{
+"t": "Traders see about an 85% chance of a January rate hike",
+"w": "The odds ticked up after the inflation report. The Fed decides on January 27, and higher rates tend to weigh on growth stocks and Bitcoin.",
+"s": "CoinAlertNews",
+"u": "https://coinalertnews.com/news/2026/12/23/pce-lifts-january-hike-odds",
+"d": "Dec 23"
+},
+{
+"t": "Trump says “we’ll see” on signing the AI chip export bill",
+"w": "Congress has passed it, but he hasn’t committed. The bill would tighten limits on advanced chips sold to China, so chip stocks could move on his decision.",
+"s": "CNBC",
+"u": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html",
+"d": "Dec 22"
+},
+{
+"t": "Oil drops after Trump rules out immediate action on Iran",
+"w": "A surprise rise in US crude stockpiles and a strong dollar added to the fall. Cheaper oil takes some pressure off inflation.",
+"s": "Express Tribune",
+"u": "https://tribune.com.pk/story/2647049/oil-prices-fall-after-trump-says-no-immediate-plan-on-iran",
+"d": "Dec 23"
+},
+{
+"t": "Bitcoin holds near $47,000 as fund outflows slow",
+"w": "Bitcoin funds lost $77 million on Tuesday, down from $217 million on Monday. Money is still leaving, just more slowly.",
+"s": "FXStreet",
+"u": "https://www.fxstreet.com/cryptocurrencies/news/bitcoin-price-forecast-btc-steadies-near-47-000-as-etf-outflows-meet-pre-pce-us-dollar-strength-202612231055",
+"d": "Dec 23"
+},
+{
+"t": "Jobless claims stay at 181,000",
+"w": "Economists expected 190,000. The four-week average is the lowest since 1969, so the job market gives the Fed little reason to hold back.",
+"s": "Stock Analysis",
+"u": "https://stockanalysis.com/news/jobless-claims-december-23-2026/",
+"d": "Dec 23"
+}
+]
+};
 /* k: key, r: day released, next: schedule used for the next date */
 const DATA=[
 {k:'cpi',n:'Consumer prices (CPI)',p:'Nov 2026, yearly',v:'3.7%',b:'-0.1% in the month',w:'Cheaper gas pulled prices down in November. Core, without food and energy, is 2.9%.',r:'2026-12-10',u:'https://www.bls.gov/news.release/cpi.nr0.htm',next:'cpi'},
-{k:'pce',n:"PCE prices, the Fed's target gauge",p:'Oct 2026, yearly',v:'3.8%',b:'3.7% in Sep',w:'Nearly double the 2% goal. Core is 3.3%.',r:'2026-11-25',u:'https://www.bea.gov/data/personal-consumption-expenditures-price-index',next:'pce'},
+{k:'pce',n:"PCE prices, the Fed's target gauge",p:'Nov 2026, yearly',v:'3.8%',b:'3.9% in Oct',w:'Nearly double the 2% goal. Core is 3.4%, the highest since November 2023.',r:'2026-12-23',u:'https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026',next:'pce'},
 {k:'jobs',n:'Jobs added',p:'Nov 2026',v:'-6,000',b:'',w:'Hiring was flat, in line with a workforce that is barely growing.',r:'2026-12-04',u:'https://www.bls.gov/news.release/empsit.nr0.htm',next:'jobs'},
 {k:'unemp',n:'Unemployment rate',p:'Nov 2026',v:'4.0%',b:'4.5% a year ago',w:'Low and steady, which leaves the Fed free to focus on inflation.',r:'2026-12-04',u:'https://www.bls.gov/news.release/empsit.nr0.htm',next:'jobs'},
-{k:'claims',n:'New jobless claims',p:'Week to Dec 12',v:'181,000',b:'195,000',w:'Very few layoffs: the lowest weekly count since 1969.',r:'2026-12-17',u:'https://stockanalysis.com/news/jobless-claims-december-17-2026/',next:''},
-{k:'gdp',n:'Economic growth (GDP)',p:'Q3 2026, annual rate',v:'4.3%',b:'2.2% in Q2',w:'Strong, led by investment, consumers and government.',r:'2026-11-25',u:'https://www.bea.gov/data/gdp/gross-domestic-product',next:'pce'},
+{k:'claims',n:'New jobless claims',p:'Week to Dec 19',v:'181,000',b:'181,000',w:'Very few layoffs. The four-week average is the lowest since 1969.',r:'2026-12-23',u:'https://stockanalysis.com/news/jobless-claims-december-23-2026/',next:''},
+{k:'gdp',n:'Economic growth (GDP)',p:'Q3 2026, annual rate',v:'4.3%',b:'2.2% in Q2',w:'Strong, led by investment, consumers and government. The third estimate left it unchanged.',r:'2026-12-23',u:'https://www.bea.gov/data/gdp/gross-domestic-product',next:'pce'},
 {k:'retail',n:'Retail sales',p:'Nov 2026, monthly',v:'0.0%',b:'+0.3% in Oct',w:'Flat in the month, but up 6.2% from a year ago.',r:'2026-12-16',u:'https://stockanalysis.com/news/us-retail-sales-november-2026/',next:'retail'},
 {k:'ppi',n:'Producer prices (PPI)',p:'Nov 2026, yearly',v:'5.7%',b:'-0.1% in the month',w:'What businesses charge is still rising fast over the year, which can reach shoppers later.',r:'2026-12-15',u:'https://www.bls.gov/news.release/ppi.nr0.htm',next:'ppi'},
 {k:'conf',n:'Consumer confidence',p:'Dec 2026',v:'92.2',b:'102.4 in Nov',w:'A sharp drop, blamed on stocks, interest rates and prices.',r:'2026-12-22',u:'https://www.prnewswire.com/news-releases/us-consumer-confidence-retreated-in-december-302973651.html',next:''}];
