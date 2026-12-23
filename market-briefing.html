@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0b7a5c,#35d1a0);--down:light-dark(#c8303c,#ff7f86);--blue:light-dark(#1f2f9e,#9fb0ff);--acc:#ff7a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--card)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(25px,3vw,33px);margin-bottom:8px}
+h3{font-size:21px;margin:32px 0 6px}
+a{color:inherit;text-underline-offset:3px}
+.side{color:var(--mute);margin:0 0 16px;max-width:72ch;font-size:15px}
+.num,.t{font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.soon{color:var(--down)!important;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:var(--band);color:#fff}
+.hero .up{color:#5fe3b8}.hero .down,.hero .soon{color:#ff9ba0!important}
+.sib{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 20px;font-size:14px;color:#c9d0ff;font-weight:600}
+.hg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:center}
+@media(max-width:860px){.hg{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:18px;color:#dfe3ff;max-width:58ch;margin:14px 0 20px}
+.act{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.act button{min-height:46px;border:0;border-radius:10px;padding:0 22px;background:var(--acc);color:#121640;font:700 16px Figtree,sans-serif;cursor:pointer}
+.act button:hover{background:#ff935f}.act button:disabled{opacity:.6;cursor:default}
+.act label{display:flex;gap:8px;align-items:center;min-height:44px;color:#dfe3ff}
+.act input{width:20px;height:20px;accent-color:var(--acc)}
+#msg{margin:10px 0 0;color:#dfe3ff;font-size:14px;min-height:22px}
+.mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:0}
+.mk div{border-top:1px solid rgba(255,255,255,.25);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.mk dt{color:#c9d0ff;font-size:14px;font-weight:600;grid-column:1/-1}
+.mk dd{margin:0;font-weight:700}.mk .v{font-size:23px}
+@media(max-width:480px){.mk{gap:0 20px}.mk div{grid-template-columns:minmax(0,1fr)}.mk .v{font-size:21px;line-height:1.3}}
+.stamp{font-size:13px;color:#c9d0ff;margin:8px 0 0}
+.nx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 28px;margin-top:clamp(22px,3vw,36px)}
+.nx div{border-top:3px solid var(--acc);padding-top:10px;margin-bottom:12px}
+.nx b{display:block;font-size:17px}.nx span{display:block;color:#c9d0ff;font-size:14px}
+.nx .t{font-size:25px;font-weight:700;color:#fff}
+#news{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}
+@media(max-width:760px){#news{grid-template-columns:minmax(0,1fr)}}
+#news li{border-top:1px solid var(--line);padding:16px 0}
+#news a{font:600 21px/1.2 Fraunces,Georgia,serif;text-decoration:none}#news a:hover{text-decoration:underline}
+#news p{margin:6px 0}#news small{font-size:13px;color:var(--mute);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#data .v{font-size:22px;font-weight:700;white-space:nowrap}
+.nw{white-space:nowrap}
+.fg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.fg{grid-template-columns:minmax(0,1fr)}}
+#path{width:100%;height:400px;display:block}
+#path text{font:600 13px Figtree,sans-serif;fill:var(--mute)}#path .k{fill:var(--ink);font-size:15px;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 18px;font-size:14px}
+.key span{display:flex;gap:8px;align-items:center}.key i{width:20px;height:20px;border-radius:6px;flex:none}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 32px}
+.mo h4{font:600 18px Fraunces,Georgia,serif;margin:0 0 6px}
+.dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:14px}
+.dg small{font-size:13px;color:var(--mute)}
+.d{min-height:32px;border-radius:6px;display:grid;place-items:center;font:inherit;border:0;background:none;color:inherit;padding:0;width:100%}
+button.d{cursor:pointer;font-weight:700}
+.q{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.f{background:var(--acc)!important;color:#121640}
+.m{box-shadow:inset 0 0 0 2px var(--acc)}
+.r{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--blue);text-underline-offset:4px}
+.td{outline:2px solid var(--ink)}
+#pick button,.lite,.dn button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:600 16px Figtree,sans-serif;cursor:pointer}
+#pick button{background:var(--acc);color:#121640;border:0;margin-top:8px}
+.dn{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.dn #dl{background:var(--acc);color:#121640;border:0;font-weight:700}.dn button:disabled{opacity:.6}
+#digest h3{margin:0}
+#dbody{display:grid;gap:0;max-width:900px}
+#dbody article{border-top:1px solid var(--line);padding:18px 0}
+#dbody h4{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0}
+#dbody p{margin:6px 0;max-width:75ch}
+.when{color:var(--mute);font-size:15px}.ok{color:var(--up)}.pend{color:var(--ink)}
+.fh{font-size:19px;font-weight:700}
+.nt{margin:10px 0}.nt td,.nt th{padding:7px 8px 7px 0}
+.srcs{font-size:14px;color:var(--mute)}
+#pick{position:sticky;bottom:12px;margin-top:20px;background:var(--band);color:#fff;border-radius:12px;padding:12px 18px;max-width:720px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#pick p{margin:2px 0}
+footer{color:var(--mute);font-size:14px}footer p{max-width:80ch}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:108px}.stack td::before{content:attr(data-l);float:inline-start;width:100px;margin-inline-start:-108px;color:var(--mute);font-size:13px;font-weight:600;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.act,#msg,#digest,#pick button{display:none!important}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <nav class="sib" aria-label="Other pages"><span aria-current="page">Market briefing</span><a href="market-astro-clock.html">Market astro clock</a><a href="trading-numbers.html">Trading numbers</a><a href="bradley-siderograph.html">Bradley siderograph</a><a href="astro-degrees-desk.html">Astro degrees desk</a><a href="./">BTC hour chart</a></nav>
+  <div class="hg">
+    <div>
+      <h1 id="head"></h1>
+      <p class="sub" id="lede"></p>
+      <div class="act"><button id="go">Refresh</button><a href="#digest">Digest</a><label><input type="checkbox" id="auto"> Refresh when I open this page</label></div>
+      <p id="msg" role="status">Refresh asks Claude to search the web. It takes a minute or so and uses your Claude limits.</p>
+    </div>
+    <div><dl class="mk" id="mk"></dl><p class="stamp" id="mkt"></p></div>
+  </div>
+  <div class="nx" id="nx"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Top market news</h2>
+  <p class="side" id="newst"></p>
+  <ul id="news"></ul>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Important economic data</h2>
+  <p class="side" id="datat"></p>
+  <table id="data" class="stack"><thead><tr><th>Report</th><th>Latest</th><th>Compare</th><th>What it says</th><th>Next release</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>FOMC calendar</h2>
+  <p class="side">The Federal Open Market Committee sets US interest rates. Decisions normally come at 2:00 PM New York time on the second day. Times here are in your time zone.</p>
+  <div class="fg">
+    <div>
+      <h3 style="margin-top:0">Where rates are, and where the Fed sees them</h3>
+      <p class="side">Middle of the Fed's target range. It raised rates in September and December 2026, to 4.00–4.25%. Dots are the middle projection from its December 9 meeting for each year's end.</p>
+      <svg id="path" role="img" aria-label="Fed rate: 3.63% from January 2026, 3.88% from September 16, 4.13% from December 9. Projected year ends: 4.6% in 2027, 4.1% in 2028, 3.6% in 2029."></svg>
+    </div>
+    <table id="fomc"><thead><tr><th>Meeting</th><th>Decision</th><th>Countdown</th></tr></thead><tbody></tbody></table>
+  </div>
+  <h3>Month by month</h3>
+  <p class="side">Tap a marked day to see what's on it.</p>
+  <div class="key"><span><i class="f"></i>FOMC meeting</span><span><i class="q"></i>Quiet period: Fed officials don't give policy speeches</span><span><i class="m"></i>Meeting minutes</span><span><b class="r">12</b>Major data release</span></div>
+  <div class="cal" id="cal"></div>
+  <div id="pick" hidden aria-live="polite"></div>
+</div></section>
+
+<section class="band alt" id="digest"><div class="wrap">
+  <h2>Digest</h2>
+  <p class="side">On a marked day, Claude waits for the release, then reads, sums up and shows the results here. It works while this page is open and uses your Claude limits.</p>
+  <h3 id="dday"></h3>
+  <p class="side" id="dstat" style="margin:4px 0 0"></p>
+  <div class="dn"><button id="dl">Download one-page PDF</button><button id="dprev" aria-label="Previous release day">‹ Previous</button><button id="dnext" aria-label="Next release day">Next ›</button><button id="dnow" hidden>Today</button></div>
+  <p class="side" id="dmsg" role="status" style="margin:0"></p>
+  <div id="dbody"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Dates come from the official <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">Fed</a>, <a href="https://www.bls.gov/schedule/news_release/cpi.htm">Bureau of Labor Statistics</a>, <a href="https://www.bea.gov/news/schedule">Bureau of Economic Analysis</a> and <a href="https://www.census.gov/retail/release_schedule.html">Census Bureau</a> calendars, checked December 22, 2026. The Fed calls its dates tentative. Minutes dates for 2027 assume the usual three weeks after each meeting, and quiet periods follow the Fed's usual rule.</p>
+  <p>News, prices and data are a snapshot from the date shown, not live. Countdowns and calendar dates keep running. This is information, not trading advice.</p>
+</div></footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=864e5,H=36e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
+
+/* ---------- saved briefing: December 22, 2026 ---------- */
+const BRIEF={at:Date.UTC(2026,11,22,19,50),
+head:'Stocks slip as chip curbs hit Nvidia',
+lede:'A four-day rally is stalling. Congress sent new AI chip export limits to the president, oil jumped, and the 10-year yield is just above 5% a day before a key inflation report.',
+markets:[
+{n:'S&P 500',v:'7,305.88',c:'-0.58%'},{n:'Nasdaq',v:'24,704.34',c:'-1.24%'},{n:'Dow',v:'49,719.84',c:'-0.15%'},{n:'Bitcoin',v:'$45,277',c:'+1.15%'},
+{n:'10-year yield',v:'5.02%',c:'+0.01 pt'},{n:'Crude oil (WTI)',v:'$84.44',c:'+3.39%'},{n:'Gold',v:'$3,612.90',c:'-0.63%'},{n:'VIX (fear gauge)',v:'17.46',c:'+2.71%'}],
+news:[
+{t:'Congress passes AI chip export limits, 331–0 in the House',w:'The bill now goes to the president. It would require location checks on exported chips and raise penalties, which weighs on chip stocks.',s:'CNBC',u:'https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html',d:'Dec 21'},
+{t:'Nvidia falls more than 4% after a credit downgrade',w:'S&P Global cut its long-term rating to AA- from AA, citing governance and internal controls. Nvidia is big enough to pull the whole Nasdaq with it.',s:'Yahoo Finance',u:'https://finance.yahoo.com/markets/live/stock-market-today-tuesday-december-22-dow-sp-500-nasdaq-chip-stocks-090406995.html',d:'Dec 22'},
+{t:'10-year yield holds above 5% as traders bet on a January hike',w:'Markets put the odds of a quarter-point hike on January 27 at about 85%. High yields pressure growth stocks and Bitcoin.',s:'CNBC',u:'https://cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html',d:'Dec 22'},
+{t:'Oil climbs about 3% after tanker attacks near Hormuz',w:'Brent crude rose above $93 on supply fears. Costlier oil feeds inflation, which gives the Fed more reason to hike.',s:'Arbiterz',u:'https://arbiterz.com/oil-prices-today-brent-climbs-to-93-56-wti-hits-84-36',d:'Dec 22'},
+{t:'Consumer confidence drops to 92.2, well below forecasts',w:'The index fell 10.2 points in December. Its expectations part is back under 80, a level tied to recession risk.',s:'Conference Board',u:'https://www.prnewswire.com/news-releases/us-consumer-confidence-retreated-in-december-302973651.html',d:'Dec 22'},
+{t:'Bitcoin funds lose another $217 million',w:'December outflows are near $2 billion, a steady source of selling while Bitcoin holds around $45,000.',s:'Bitcoin.com News',u:'https://news.bitcoin.com/bitcoin-etf/bitcoin-etfs-lose-217m-as-december-outflows-approach-2b',d:'Dec 22'}]};
+/* k: key, r: day released, next: schedule used for the next date */
+const DATA=[
+{k:'cpi',n:'Consumer prices (CPI)',p:'Nov 2026, yearly',v:'3.7%',b:'-0.1% in the month',w:'Cheaper gas pulled prices down in November. Core, without food and energy, is 2.9%.',r:'2026-12-10',u:'https://www.bls.gov/news.release/cpi.nr0.htm',next:'cpi'},
+{k:'pce',n:"PCE prices, the Fed's target gauge",p:'Oct 2026, yearly',v:'3.8%',b:'3.7% in Sep',w:'Nearly double the 2% goal. Core is 3.3%.',r:'2026-11-25',u:'https://www.bea.gov/data/personal-consumption-expenditures-price-index',next:'pce'},
+{k:'jobs',n:'Jobs added',p:'Nov 2026',v:'-6,000',b:'',w:'Hiring was flat, in line with a workforce that is barely growing.',r:'2026-12-04',u:'https://www.bls.gov/news.release/empsit.nr0.htm',next:'jobs'},
+{k:'unemp',n:'Unemployment rate',p:'Nov 2026',v:'4.0%',b:'4.5% a year ago',w:'Low and steady, which leaves the Fed free to focus on inflation.',r:'2026-12-04',u:'https://www.bls.gov/news.release/empsit.nr0.htm',next:'jobs'},
+{k:'claims',n:'New jobless claims',p:'Week to Dec 12',v:'181,000',b:'195,000',w:'Very few layoffs: the lowest weekly count since 1969.',r:'2026-12-17',u:'https://stockanalysis.com/news/jobless-claims-december-17-2026/',next:''},
+{k:'gdp',n:'Economic growth (GDP)',p:'Q3 2026, annual rate',v:'4.3%',b:'2.2% in Q2',w:'Strong, led by investment, consumers and government.',r:'2026-11-25',u:'https://www.bea.gov/data/gdp/gross-domestic-product',next:'pce'},
+{k:'retail',n:'Retail sales',p:'Nov 2026, monthly',v:'0.0%',b:'+0.3% in Oct',w:'Flat in the month, but up 6.2% from a year ago.',r:'2026-12-16',u:'https://stockanalysis.com/news/us-retail-sales-november-2026/',next:'retail'},
+{k:'ppi',n:'Producer prices (PPI)',p:'Nov 2026, yearly',v:'5.7%',b:'-0.1% in the month',w:'What businesses charge is still rising fast over the year, which can reach shoppers later.',r:'2026-12-15',u:'https://www.bls.gov/news.release/ppi.nr0.htm',next:'ppi'},
+{k:'conf',n:'Consumer confidence',p:'Dec 2026',v:'92.2',b:'102.4 in Nov',w:'A sharp drop, blamed on stocks, interest rates and prices.',r:'2026-12-22',u:'https://www.prnewswire.com/news-releases/us-consumer-confidence-retreated-in-december-302973651.html',next:''}];
+
+/* ---------- schedule (New York dates and times) ---------- */
+const FOMC=[['2027-01-26','2027-01-27'],['2027-03-16','2027-03-17',1],['2027-04-27','2027-04-28'],['2027-06-08','2027-06-09',1],['2027-07-27','2027-07-28'],['2027-09-14','2027-09-15',1],['2027-10-26','2027-10-27',0,1],['2027-11-16','2027-11-17',1],['2028-01-25','2028-01-26']];
+const S={
+cpi:['Inflation report (CPI)',['2027-01-13','2027-02-11','2027-03-10','2027-04-13','2027-05-12','2027-06-10','2027-07-14','2027-08-11','2027-09-14','2027-10-14','2027-11-10','2027-12-10']],
+jobs:['Jobs report',['2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07','2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-08','2027-11-05','2027-12-03']],
+pce:['PCE inflation and GDP',['2026-12-23','2027-01-28','2027-02-25','2027-03-31','2027-04-29','2027-05-27','2027-06-25','2027-07-29','2027-08-25','2027-09-30','2027-10-28','2027-11-24','2027-12-22']],
+ppi:['Producer prices (PPI)',['2027-01-14','2027-02-12','2027-03-12','2027-04-14','2027-05-13','2027-06-11','2027-07-15','2027-08-10','2027-09-10','2027-10-15','2027-11-12','2027-12-15']],
+retail:['Retail sales',['2027-01-15','2027-02-17','2027-03-16','2027-04-16','2027-05-14','2027-06-16','2027-07-16','2027-08-16','2027-09-16','2027-10-15','2027-11-16','2027-12-15']]};
+const NY=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+function ny(day,h,m){const [y,mo,d]=day.split('-').map(Number),g=Date.UTC(y,mo-1,d,h,m),o={};for(const p of NY.formatToParts(g))o[p.type]=+p.value;return g+(g-Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute))}
+const add=(day,n)=>new Date(Date.parse(day+'T12:00Z')+n*D).toISOString().slice(0,10);
+const EV=[];
+for(const [k,[n,days]] of Object.entries(S))for(const day of days)EV.push({k,n,day,t:ny(day,8,30)});
+const quiet=[];
+FOMC.forEach(([a,b,proj,strat])=>{
+  EV.push({k:'fomc',n:strat?'FOMC strategy meeting ends':'Fed rate decision',day:b,t:ny(b,14,0),proj,strat,a});
+  if(a<'2028')EV.push({k:'min',n:'FOMC minutes',day:add(b,21),t:ny(add(b,21),14,0),est:1});
+  const wd=new Date(a+'T12:00Z').getUTCDay();quiet.push([add(a,-(wd+1)-7),add(b,1),b]);
+});
+EV.push({k:'min',n:'FOMC minutes (December meeting)',day:'2026-12-30',t:ny('2026-12-30',14,0)});
+EV.sort((a,b)=>a.t-b.t);
+const next=k=>EV.find(e=>e.k===k&&e.t>Date.now());
+
+/* ---------- drawing ---------- */
+const dfmt=(t,o)=>new Date(t).toLocaleDateString('en-US',Object.assign({weekday:'short',month:'short',day:'numeric'},o));
+const tfmt=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const plain=day=>new Date(day+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+function left(t){const s=Math.max(0,Math.floor((t-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,p=x=>String(x).padStart(2,'0');return d>=1?d+'d '+p(h)+'h '+p(m)+'m':p(h)+'h '+p(m)+'m '+p(s%60)+'s'}
+const cd=t=>'<span class="t" data-cd="'+t+'"></span>';
+function tick(){for(const e of document.querySelectorAll('[data-cd]')){const t=+e.dataset.cd;e.textContent=t>Date.now()?left(t):'Out now';e.classList.toggle('soon',t-Date.now()<D)}}
+let brief=BRIEF,data=DATA,dataAt=BRIEF.at;
+const tone=c=>/^\s*[-−]/.test(c)?'down':/^\s*\+/.test(c)?'up':'';
+const stamp=(t,fresh)=>dfmt(t,{year:'numeric'})+', '+tfmt(t)+(fresh?', refreshed by Claude web search':'');
+function drawBrief(){
+  const f=brief!==BRIEF;
+  $('head').textContent=brief.head;$('lede').textContent=brief.lede;
+  $('mk').innerHTML=brief.markets.map(m=>'<div><dt>'+esc(m.n)+'</dt><dd class="v num">'+esc(m.v)+'</dd><dd class="num '+tone(m.c)+'">'+esc(m.c)+'</dd></div>').join('');
+  $('mkt').textContent='Prices as of '+stamp(brief.at,f)+(f?'. Check a live quote before trading.':', about an hour before the stock market closed.');
+  $('newst').textContent='Headlines as of '+stamp(brief.at,f)+'.';
+  $('news').innerHTML=brief.news.map(x=>'<li>'+(link(x.u)?'<a href="'+esc(x.u)+'">'+esc(x.t)+'</a>':'<b>'+esc(x.t)+'</b>')+'<p>'+esc(x.w)+'</p><small>'+esc(x.s)+(x.d?', '+esc(x.d):'')+'</small></li>').join('');
+}
+function drawData(){
+  $('datat').textContent='Latest US numbers as of '+stamp(dataAt,data!==DATA)+'. Tap a report to open its source.';
+  $('data').tBodies[0].innerHTML=data.map(x=>{
+    const n=x.next&&next(x.next),nx=n?'<span class="nw">'+dfmt(n.t)+'</span><br><span class="nw">'+cd(n.t)+'</span>':x.k==='claims'?'Weekly, usually Thursday':'Monthly, usually the last Tuesday';
+    return '<tr><td><a href="'+esc(link(x.u))+'"><b>'+esc(x.n)+'</b></a><br><small>'+esc(x.p)+(x.fresh?' · refreshed':'')+'</small></td><td class="v num">'+esc(x.v)+'</td><td>'+esc(x.b)+'</td><td>'+esc(x.w)+'</td><td>'+nx+'</td></tr>'}).join('');
+}
+function drawDates(){
+  const now=Date.now(),up=EV.filter(e=>e.t>now),fo=up.find(e=>e.k==='fomc'),two=up.filter(e=>e!==fo).slice(0,3);
+  $('nx').innerHTML=[...two,fo].filter(Boolean).sort((a,b)=>a.t-b.t).map(e=>'<div><b>'+e.n+'</b>'+cd(e.t)+'<span>'+dfmt(e.t)+', '+tfmt(e.t)+'</span></div>').join('');
+  $('fomc').tBodies[0].innerHTML=EV.filter(e=>e.k==='fomc'&&e.t>now).map(e=>'<tr><td><b class="nw">'+plain(e.a)+'–'+(+e.day.slice(8))+'</b>'+(e.day>'2028'?' 2028':'')+(e.proj?'<br><small>With new projections</small>':e.strat?'<br><small>Strategy meeting</small>':'')+'</td><td>'+(e.strat?'No rate decision reported':tfmt(e.t))+'</td><td class="nw">'+cd(e.t)+'</td></tr>').join('');
+}
+function drawCal(){
+  const t=new Date(),out=[],local=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const y0=t.getFullYear(),m0=t.getMonth();
+  for(let i=0;i<13;i++){
+    const f=new Date(Date.UTC(y0,m0+i,1)),y=f.getUTCFullYear(),m=f.getUTCMonth();if(y>2028||(y===2028&&m>0))break;
+    let h='SMTWTFS'.split('').map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat(f.getUTCDay());
+    const n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    for(let d=1;d<=n;d++){
+      const day=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=EV.filter(e=>e.day===day),me=FOMC.some(x=>day>=x[0]&&day<=x[1]),q=quiet.some(x=>day>=x[0]&&day<=x[1]);
+      const c='d'+(q?' q':'')+(me?' f':'')+(ev.some(e=>e.k==='min')?' m':'')+(ev.some(e=>S[e.k])?' r':'')+(day===local?' td':'');
+      h+=ev.length||me||q?'<button class="'+c+'" data-day="'+day+'" aria-label="'+plain(day)+': '+(ev.map(e=>e.n).join(', ')||(me?'FOMC meeting begins':'Quiet period'))+'">'+d+'</button>':'<span class="'+c+'">'+d+'</span>';
+    }
+    out.push('<div class="mo"><h4>'+f.toLocaleDateString('en-US',{timeZone:'UTC',month:'long',year:'numeric'})+'</h4><div class="dg">'+h+'</div></div>');
+  }
+  $('cal').innerHTML=out.join('');
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const day=b.dataset.day,ev=EV.filter(x=>x.day===day);
+  $('pick').hidden=false;$('pick').innerHTML='<b>'+new Date(day+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'})+'</b>'+(ev.length?ev.map(x=>'<p>'+tfmt(x.t)+': '+x.n+(x.proj?', with new projections':'')+(x.strat?', no rate decision reported':'')+(x.est?' (expected date)':'')+'</p>').join(''):'')+notes(day).map(x=>'<p>'+x[0]+'</p>').join('')+'<button>See digest</button>';choose(day)});
+function drawPath(){
+  const s=$('path'),W=s.clientWidth,Ht=400,L=44,R=W-26,T=36,B=360;if(!W)return;
+  const x=v=>L+(v-2026)/4*(R-L),y=v=>B-(v-3.25)/(4.85-3.25)*(B-T);
+  const a=2026+258/365,b=2026+342/365,st=[[2026,3.625],[a,3.625],[a,3.875],[b,3.875],[b,4.125],[2027,4.125]],pr=[[2027,4.125],[2028,4.6],[2029,4.1],[2030,3.6]];
+  let h='';for(const v of [3.5,4,4.5])h+='<line x1="'+L+'" x2="'+R+'" y1="'+y(v)+'" y2="'+y(v)+'" style="stroke:var(--line)"/><text x="0" y="'+(y(v)+4)+'">'+v.toFixed(1)+'%</text>';
+  const p=q=>q.map((c,i)=>(i?'L':'M')+x(c[0]).toFixed(1)+' '+y(c[1]).toFixed(1)).join('');
+  h+='<path d="'+p(st)+'" fill="none" style="stroke:var(--blue)" stroke-width="4" stroke-linejoin="round"/><path d="'+p(pr)+'" fill="none" stroke="#ff7a3d" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>';
+  h+='<text class="k" x="'+x(2026)+'" y="'+(y(3.625)+24)+'">3.63%</text><text class="k" x="'+(x(2027)+10)+'" y="'+(y(4.125)+22)+'">4.13% now</text><circle cx="'+x(2027)+'" cy="'+y(4.125)+'" r="6" style="fill:var(--blue)"/>';
+  for(const [t,v] of pr.slice(1))h+='<circle cx="'+x(t)+'" cy="'+y(v)+'" r="7" fill="#ff7a3d"/><text class="k" x="'+x(t)+'" y="'+(t>2029?y(v)+28:y(v)-16)+'" text-anchor="'+(t>2029?'end':'middle')+'">'+v.toFixed(1)+'%</text>';
+  for(const [t,l] of [[2026,'Jan 2026'],[2027,'End 2026'],[2028,'2027'],[2029,'2028'],[2030,'2029']])h+='<text x="'+x(t)+'" y="390" text-anchor="'+(t===2026?'start':t===2030?'end':'middle')+'">'+(W<420&&t===2026?'':l)+'</text>';
+  s.innerHTML=h;s.setAttribute('viewBox','0 0 '+W+' '+Ht);
+}
+
+/* ---------- refresh with Claude ---------- */
+const store={get(k){try{return JSON.parse(localStorage.getItem('brief.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('brief.'+k,JSON.stringify(v))}catch(e){}}};
+const str=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):typeof v==='number'?String(v):'';
+function cleanBrief(j){
+  const markets=(Array.isArray(j?.markets)?j.markets:[]).map(m=>({n:str(m?.n,24),v:str(m?.v,14),c:str(m?.c,12)})).filter(m=>m.n&&m.v).slice(0,8);
+  const news=(Array.isArray(j?.news)?j.news:[]).map(x=>({t:str(x?.t,140),w:str(x?.w,320),s:str(x?.s,40),u:link(x?.u),d:str(x?.d,12)})).filter(x=>x.t&&x.u).slice(0,8);
+  if(!str(j?.head,90)||news.length<3||markets.length<4)throw Error('thin');
+  return {at:Date.now(),head:str(j.head,90),lede:str(j.lede,320),markets,news};
+}
+function mergeData(j){
+  const today=new Date(Date.now()+D).toISOString().slice(0,10);let n=0;
+  const out=data.map(x=>{const y=(Array.isArray(j?.data)?j.data:[]).find(z=>z?.k===x.k);
+    if(!y||!/^\d{4}-\d\d-\d\d$/.test(y.r||'')||y.r<=x.r||y.r>today||!str(y.v,14)||!link(y.u))return x;
+    n++;return {...x,p:str(y.p,40),v:str(y.v,14),b:str(y.b,40),w:str(y.w,220),r:y.r,u:link(y.u),fresh:true}});
+  return {out,n};
+}
+let busy=false;
+async function refresh(){
+  if(busy)return;busy=true;$('go').disabled=true;$('go').textContent='Searching…';$('msg').textContent='Claude is searching for headlines, prices and new data. This can take a minute or two.';
+  try{
+    const sample=await window.claude?.use?.('sample');
+    if(!sample||!(await sample.limits())?.webSearch){$('msg').textContent='Web search isn\u2019t available in this view. Open the page on claude.ai while signed in, or ask Claude in chat to update it.';return}
+    const now=new Date().toString(),rule=' Use only facts found in the search results. Never guess a number or a URL. Plain short sentences, no jargon. Reply with JSON only.';
+    const o={webSearch:true,modelTier:'default',cache:false};
+    const res=await Promise.allSettled([
+      sample.json('Now: '+now+'. Search the web for today\u2019s top US market-moving news and current prices. Return {"head":"finding of the day, under 60 characters","lede":"two sentences, under 260 characters","markets":[{"n":"name","v":"level","c":"change today with + or - sign"}] for exactly S&P 500, Nasdaq, Dow, Bitcoin, 10-year yield, Crude oil (WTI), Gold, VIX (fear gauge), "news":[{"t":"headline in your own words","w":"why it matters to a stock and Bitcoin trader, one or two sentences","s":"publisher","u":"https article URL from the results","d":"like Dec 22"}] with 6 different stories from the last 48 hours, including at least one on crypto and one on the Fed or rates}. Leave out a market whose current level you cannot find.'+rule,o),
+      sample.json('Now: '+now+'. Search the web for the newest official release of each US report below. I have these: '+JSON.stringify(data.map(x=>({k:x.k,report:x.n,period:x.p,value:x.v,released:x.r})))+'. Return {"data":[{"k":"same key","p":"period, same style","v":"new headline value, same measure and style","b":"previous value","w":"one plain sentence","r":"release date YYYY-MM-DD","u":"https source URL from the results"}]} with only the reports that have a newer release than mine, or an empty list.'+rule,o)]);
+    const say=[];
+    if(res[0].status==='fulfilled')try{brief=cleanBrief(res[0].value);store.set('news',brief);drawBrief();say.push('News and prices updated.')}catch(e){say.push('The news search came back incomplete, so the earlier news is still showing.')}
+    else say.push('The news search didn\u2019t finish, so the earlier news is still showing.');
+    if(res[1].status==='fulfilled'){const m=mergeData(res[1].value);data=m.n?m.out:data.slice();dataAt=Date.now();store.set('data',{at:dataAt,data});drawData();say.push(m.n?m.n+(m.n>1?' data reports':' data report')+' updated.':'No newer data reports found.')}
+    else say.push('The data search didn\u2019t finish.');
+    const c=res.find(r=>r.status==='rejected')?.reason?.code;
+    if(c==='rate_limited')say.push('You\u2019ve hit a Claude limit. Try again later.');if(c==='not_granted')say.push('Allow this page to ask Claude, then press Refresh again.');
+    $('msg').textContent=say.join(' ');tick();
+  }catch(e){$('msg').textContent='The refresh didn\u2019t work. The earlier briefing is still showing.'}
+  finally{busy=false;$('go').disabled=false;$('go').textContent='Refresh'}
+}
+$('go').addEventListener('click',refresh);
+$('auto').checked=!!store.get('auto');
+$('auto').addEventListener('change',e=>store.set('auto',e.target.checked));
+
+/* ---------- digest: results for a marked day ---------- */
+const ABOUT={cpi:'the US Consumer Price Index report from the Bureau of Labor Statistics',jobs:'the US Employment Situation (jobs) report from the Bureau of Labor Statistics',pce:'the US Personal Income and Outlays report (PCE inflation) and the GDP report, both from the Bureau of Economic Analysis',ppi:'the US Producer Price Index report from the Bureau of Labor Statistics',retail:'the US advance monthly retail sales report from the Census Bureau',fomc:'the Federal Reserve FOMC meeting outcome: the rate decision, vote, statement changes, any new projections and the press conference',min:'the minutes of the latest FOMC meeting, released by the Federal Reserve'};
+const WAIT=[90,240,600,1500,3600].map(x=>x*1000);/* pause before each automatic try */
+const dayLong=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const nyToday=()=>{const o={};for(const p of NY.formatToParts(Date.now()))o[p.type]=p.value.padStart(2,'0');return o.year+'-'+o.month+'-'+o.day};
+const evs=d=>EV.filter(e=>e.day===d),idOf=e=>e.day+'_'+e.k;
+const notes=d=>{const o=[],m=FOMC.find(x=>x[0]===d);if(m)o.push(['FOMC meeting begins','The Fed meets today. The outcome comes tomorrow'+(m[3]?', and no rate decision is expected from this one.':'.')]);
+  if(quiet.some(x=>d>=x[0]&&d<=x[1]))o.push(['Quiet period','Fed officials don\u2019t give policy speeches today, so no hints about rates are expected from them.']);return o};
+const marked=d=>evs(d).length||notes(d).length;
+const digests={},tries=store.get('tries')||{},running=new Set(),failed={};
+let day=marked(nyToday())?nyToday():(EV.find(e=>e.t>Date.now())||EV[EV.length-1]).day,dbase=null,ready=false,sig='';
+Object.assign(digests,store.get('digests')||{});
+function cleanDigest(j,e){
+  if(!j||j.out!==true||j.date!==e.day)return null;
+  const nums=(Array.isArray(j.nums)?j.nums:[]).map(x=>({n:str(x?.n,60),v:str(x?.v,24),e:str(x?.e,24),p:str(x?.p,24)})).filter(x=>x.n&&x.v).slice(0,8);
+  const src=(Array.isArray(j.src)?j.src:[]).map(x=>({t:str(x?.t,80),u:link(x?.u)})).filter(x=>x.t&&x.u).slice(0,4);
+  const d={at:Date.now(),head:str(j.head,120),sum:str(j.sum,700),why:str(j.why,500),fed:str(j.fed,300),nums,src,table:(Array.isArray(j.table)?j.table:[]).slice(0,3).map(y=>({k:str(y?.k,10),p:str(y?.p,40),v:str(y?.v,14),b:str(y?.b,40),w:str(y?.w,220),r:str(y?.r,10),u:link(y?.u)}))};
+  return d.head&&d.sum&&src.length&&(nums.length||e.k==='min')?d:null;
+}
+function applyTable(d){const m=mergeData({data:d?.table});if(m.n){data=m.out;dataAt=Math.max(dataAt,d.at);store.set('data',{at:dataAt,data});drawData();tick()}}
+async function getDigest(e){
+  const id=idOf(e);if(running.has(id)||e.t>Date.now())return digests[id];
+  running.add(id);delete failed[id];tries[id]={n:(tries[id]?.n||0)+1,at:Date.now()};store.set('tries',tries);drawDigest();
+  try{
+    const sample=await window.claude?.use?.('sample');
+    if(!sample||!(await sample.limits())?.webSearch){failed[id]='Web search isn\u2019t available in this view. Open the page on claude.ai while signed in.';return}
+    const rows=data.filter(x=>x.next===e.k).map(x=>({k:x.k,report:x.n,period:x.p,value:x.v}));
+    const j=await sample.json('Now: '+new Date().toString()+'. '+ABOUT[e.k][0].toUpperCase()+ABOUT[e.k].slice(1)+' was scheduled for release on '+dayLong(e.day)+' at '+(e.k==='fomc'||e.k==='min'?'2:00':'8:30')+(e.k==='fomc'||e.k==='min'?' PM':' AM')+' New York time. Search the web for the actual results released that day, official source first. Forecasts, previews and older releases do not count: if you cannot find the actual results from that date, return {"out":false}. Otherwise return {"out":true,"date":"'+e.day+'","head":"the finding, under 100 characters","nums":[{"n":"measure and period","v":"actual","e":"forecast, or empty","p":"previous, or empty"}] with the 3 to 8 most important figures,"sum":"what was released and what stands out, 3 to 4 sentences","why":"how stocks, bond yields and Bitcoin reacted if reported, and what it usually means for them, 2 to 3 sentences, without telling anyone to buy or sell","fed":"what it means for the next Fed decision, 1 to 2 sentences","src":[{"t":"publisher and title","u":"https URL from the results"}],"table":'+(rows.length?'updated rows for '+JSON.stringify(rows)+' as [{"k":"same key","p":"period, same style","v":"new headline value, same measure and style","b":"previous value","w":"one plain sentence","r":"'+e.day+'","u":"https source URL"}]':'[]')+'}. Use only facts found in the search results. Never guess a number or a URL. Plain short sentences. Reply with JSON only.',{webSearch:true,modelTier:'default',cache:false});
+    const d=cleanDigest(j,e);
+    if(!d){failed[id]='The results weren\u2019t found yet.';return}
+    digests[id]=d;store.set('digests',digests);applyTable(d);
+    if(dbase)dbase.doc('digests/'+id).set(d).catch(()=>{});
+    return d;
+  }catch(x){failed[id]=x?.code==='rate_limited'?'You\u2019ve hit a Claude limit. Try again later.':x?.code==='not_granted'?'Allow this page to ask Claude, then try again.':'The search didn\u2019t finish.';if(x?.code==='not_granted'||x?.code==='rate_limited'){tries[id].n=99;store.set('tries',tries)}}
+  finally{running.delete(id);drawDigest()}
+}
+const nextTry=e=>{const t=tries[idOf(e)],n=t?.n||0;return n>=WAIT.length?0:(n?t.at:e.t)+WAIT[n]};
+const state=e=>digests[idOf(e)]?'done':running.has(idOf(e))?'run':e.t>Date.now()?'wait':'due';
+function block(e){
+  const id=idOf(e),d=digests[id],st=state(e),auto=e.day===nyToday()&&nextTry(e);
+  let h='<article><h4>'+esc(e.n)+'</h4><p class="when">'+tfmt(e.t)+(e.est?' (expected date)':'')+' · '+(st==='done'?'<b class="ok">Released</b>, analyzed '+esc(dfmt(d.at))+', '+tfmt(d.at):st==='run'?'<b>Claude is reading the results…</b>':st==='wait'?'<b class="pend">Pending</b> '+cd(e.t):'<b class="pend">Released, results not in yet</b>')+'</p>';
+  if(d){
+    h+='<p class="fh">'+esc(d.head)+'</p>';
+    if(d.nums.length)h+='<table class="nt"><thead><tr><th>Measure</th><th>Actual</th><th>Forecast</th><th>Before</th></tr></thead><tbody>'+d.nums.map(x=>'<tr><td>'+esc(x.n)+'</td><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.e||'–')+'</td><td>'+esc(x.p||'–')+'</td></tr>').join('')+'</tbody></table>';
+    h+='<p>'+esc(d.sum)+'</p>'+(d.why?'<p><b>Markets:</b> '+esc(d.why)+'</p>':'')+(d.fed?'<p><b>The Fed:</b> '+esc(d.fed)+'</p>':'')+'<p class="srcs">Sources: '+d.src.map(x=>'<a href="'+esc(x.u)+'">'+esc(x.t)+'</a>').join(' · ')+'</p>';
+  }else if(st==='wait')h+='<p>'+(e.day===nyToday()?'Keep this page open. Claude will look for the results shortly after they\u2019re released.':'Open this page that day. Claude will look for the results shortly after they\u2019re released.')+'</p>';
+  else if(st==='due')h+='<p>'+esc(failed[id]||'')+(auto?' Claude will check '+(auto>Date.now()?'at about '+tfmt(auto):'now')+' while this page is open.':'')+'</p>';
+  if(st==='due'||st==='done')h+='<button class="lite" data-get="'+id+'">'+(d?'Update this result':'Get the results now')+'</button>';
+  return h+'</article>';
+}
+function drawDigest(){
+  const E=evs(day),n=E.filter(e=>state(e)!=='done').length;
+  $('dday').textContent=dayLong(day)+(day===nyToday()?' (today)':'');
+  $('dstat').textContent=E.length?(n?(E.length-n)+' of '+E.length+' in, '+n+' still pending.':E.length>1?'All '+E.length+' results are in.':'The result is in.'):'No data is released this day.';
+  $('dbody').innerHTML=E.map(block).join('')+notes(day).map(x=>'<article><h4>'+x[0]+'</h4><p>'+x[1]+'</p></article>').join('');
+  $('dnow').hidden=day===nyToday()||!marked(nyToday());
+  sig=day+E.map(state).join();tick();
+}
+function choose(d,go){day=d;$('dmsg').textContent='';drawDigest();if(go)$('digest').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('dbody').addEventListener('click',e=>{const b=e.target.closest('[data-get]');if(b){const v=EV.find(x=>idOf(x)===b.dataset.get);if(v)getDigest(v)}});
+$('dprev').addEventListener('click',()=>step(-1));$('dnext').addEventListener('click',()=>step(1));$('dnow').addEventListener('click',()=>choose(nyToday()));
+function step(n){const l=[...new Set(EV.map(e=>e.day))],i=n>0?l.find(d=>d>day):l.filter(d=>d<day).pop();if(i)choose(i)}
+$('pick').addEventListener('click',e=>{if(e.target.closest('button')){$('pick').hidden=true;$('digest').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+
+/* One US Letter page. Text shrinks until everything fits. */
+const ascii=t=>String(t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\u2026/g,'...').replace(/\u00a0|\u202f/g,' ').replace(/[^\x20-\x7e\u00a1-\u00ff]/g,'');
+function onePage(){
+  const E=evs(day),J=window.jspdf.jsPDF,M=46,WD=612-2*M,pend=E.filter(e=>state(e)!=='done');
+  const make=k=>{
+    const p=new J({unit:'pt',format:'letter'});let y=0;
+    const put=(t,z,o={})=>{t=ascii(t);if(!t)return;p.setFont(o.f||'helvetica',o.b?'bold':'normal');p.setFontSize(z*k);p.setTextColor(...(o.c||[18,22,64]));for(const l of p.splitTextToSize(t,o.w||WD)){y+=z*k*1.3;if(y<770)p.text(l,o.x||M,y)}y+=(o.g??3)*k};
+    p.setFillColor(31,47,158);p.rect(0,0,612,92,'F');
+    p.setTextColor(255,255,255);p.setFont('times','bold');p.setFontSize(25);p.text('Market digest',M,44);
+    p.setFont('helvetica','normal');p.setFontSize(12);p.text(ascii(dayLong(day)),M,66);
+    y=100;
+    if(pend.length){const t=ascii('Still pending: '+pend.map(e=>e.n+' ('+(e.t>Date.now()?'due '+tfmt(e.t):'released, results not in yet')+')').join(', '));p.setFont('helvetica','bold');p.setFontSize(10.5*k);const l=p.splitTextToSize(t,WD-20),h=l.length*14*k+10;p.setFillColor(255,226,210);p.rect(M,y+4,WD,h,'F');p.setTextColor(18,22,64);p.text(l,M+10,y+4+15*k);y+=h+8}
+    for(const e of E){
+      const d=digests[idOf(e)];y+=8*k;
+      put(e.n,16,{b:1,f:'times',c:[31,47,158],g:0});
+      put(tfmt(e.t)+(d?', released':', pending'),9.5,{c:[80,86,124],g:4});
+      if(!d){put('No results yet. This part fills in after the release.',10.5);continue}
+      put(d.head,12.5,{b:1,g:5});
+      if(d.nums.length){
+        const X=[M,M+WD*.52,M+WD*.69,M+WD*.85],row=(c,b)=>{p.setFont('helvetica',b?'bold':'normal');p.setFontSize(9.5*k);p.setTextColor(...(b?[80,86,124]:[18,22,64]));const L=c.map((t,i)=>p.splitTextToSize(ascii(t)||'-',(i?WD*.15:WD*.5)-4)),h=Math.max(...L.map(l=>l.length))*12*k;L.forEach((l,i)=>{if(!b)p.setFont('helvetica',i===1?'bold':'normal');if(y<770)p.text(l,X[i],y+11*k)});y+=h+5*k;p.setDrawColor(213,217,236);if(y<770)p.line(M,y,M+WD,y)};
+        row(['Measure','Actual','Forecast','Before'],1);for(const x of d.nums)row([x.n,x.v,x.e,x.p]);y+=4*k}
+      put(d.sum,10.5);if(d.why)put('Markets: '+d.why,10.5);if(d.fed)put('The Fed: '+d.fed,10.5);
+      put('Sources: '+d.src.map(x=>x.t).join('; '),8.5,{c:[80,86,124],g:4});
+    }
+    for(const x of notes(day)){y+=8*k;put(x[0],14,{b:1,f:'times',c:[31,47,158],g:0});put(x[1],10.5)}
+    p.setFont('helvetica','normal');p.setFontSize(8);p.setTextColor(80,86,124);
+    p.text('Made '+ascii(dfmt(Date.now(),{year:'numeric'})+', '+tfmt(Date.now()))+'. Results come from Claude web searches and can be wrong. Information, not trading advice.',M,776);
+    return {p,y};
+  };
+  let r;for(let k=1.12;k>=.5;k-=.04){r=make(k);if(r.y<762)break}
+  return r.p;
+}
+$('dl').addEventListener('click',async()=>{
+  $('dl').disabled=true;const m=$('dmsg');
+  try{
+    const due=evs(day).filter(e=>state(e)==='due');
+    if(due.length){m.textContent='Getting the released results first…';for(const e of due)await getDigest(e)}
+    if(!window.jspdf){m.textContent='The PDF maker didn\u2019t load. Reload the page and try again.';return}
+    const save=await window.claude?.use?.('downloads');
+    if(!save){m.textContent='Downloads aren\u2019t available in this view. Open the page on claude.ai in your browser.';return}
+    m.textContent='Making the one-page…';
+    const n=evs(day).filter(e=>state(e)!=='done').length;
+    await save.save({filename:'Market digest '+day+(n?' (partial)':'')+'.pdf',data:onePage().output('arraybuffer')});
+    m.textContent='Sent to your browser\u2019s downloads folder.'+(n?' '+n+(n>1?' results are':' result is')+' still pending and marked that way. Download again once '+(n>1?'they\u2019re':'it\u2019s')+' in.':'');
+  }catch(x){m.textContent=x?.code==='declined'?'Download cancelled.':'The download didn\u2019t work. Try again in a moment.'}
+  finally{$('dl').disabled=false}
+});
+function watch(){
+  if(sig!==day+evs(day).map(state).join())drawDigest();
+  if(!ready||running.size)return;
+  const e=evs(nyToday()).find(x=>state(x)==='due'&&nextTry(x)&&nextTry(x)<=Date.now());
+  if(e){if(day!==e.day)choose(e.day);getDigest(e)}
+}
+(async()=>{
+  const t=setTimeout(()=>{ready=true},10000);
+  try{dbase=await window.claude?.use?.('db')||null;
+    if(dbase)dbase.collection('digests').onSnapshot(q=>{for(const x of q.docs){const v=x.data();if(v&&v.head&&Array.isArray(v.nums)&&Array.isArray(v.src)&&(!digests[x.id]||v.at>digests[x.id].at)){digests[x.id]=v;applyTable(v)}}if(!q.metadata.fromCache){clearTimeout(t);ready=true}drawDigest()},()=>{clearTimeout(t);ready=true});
+    else{clearTimeout(t);ready=true}}catch(x){ready=true}
+})();
+
+/* ---------- start ---------- */
+const sn=store.get('news'),sd=store.get('data');
+if(sn&&sn.at>BRIEF.at&&Array.isArray(sn.news)&&Array.isArray(sn.markets))brief=sn;
+if(sd&&sd.at>BRIEF.at&&Array.isArray(sd.data)){dataAt=sd.at;data=DATA.map(x=>{const y=sd.data.find(z=>z&&z.k===x.k);return y&&y.r>x.r?{...x,...y,next:x.next,n:x.n}:x})}
+drawBrief();drawData();drawDates();drawCal();for(const d of Object.values(digests))applyTable(d);drawDigest();
+const ro=new ResizeObserver(drawPath);ro.observe($('path'));
+let shown=next('fomc')?.t+EV.filter(e=>e.t>Date.now()).length,dayNow=new Date().getDate();
+setInterval(()=>{const k=next('fomc')?.t+EV.filter(e=>e.t>Date.now()).length;if(k!==shown||new Date().getDate()!==dayNow){shown=k;dayNow=new Date().getDate();drawDates();drawData();drawCal()}tick()},1000);
+
+}
+</script>
+</body>
+</html>

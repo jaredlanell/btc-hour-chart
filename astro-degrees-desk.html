@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astro degrees desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&family=Noto+Sans+Symbols:wght@500&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0e9470,#35d1a0);--down:light-dark(#d33440,#ff6b73);--vol:light-dark(#8a45e6,#b98bff);--neu:light-dark(#6d7395,#9aa2c8);--acc:#ff7a3d;--sym:"Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--card)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:20px;margin-bottom:6px}
+.g{font-family:var(--sym);font-style:normal}
+.side{font-size:15px;color:var(--mute);margin:0 0 16px;max-width:75ch}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* hero */
+.hero{background:var(--band);color:#fff}
+.sib{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 20px;font-size:14px;color:#c9d0ff;font-weight:600}.sib a{color:inherit;text-underline-offset:3px}
+.sub{font-size:18px;margin:12px 0 0;color:#dfe3ff;max-width:62ch}
+.head{margin-top:24px;padding:20px 22px;border-radius:14px;background:rgba(255,255,255,.1);cursor:pointer;border:0;color:#fff;text-align:left;width:100%;display:block}
+.head small{display:block;color:#c9d0ff;font-size:14px;font-weight:600}
+.head .big{display:block;font:600 clamp(36px,6vw,64px)/1.05 Fraunces,Georgia,serif;color:var(--acc);font-variant-numeric:tabular-nums;margin:6px 0}
+.head b{font-size:19px}
+.head span.when{display:block;color:#dfe3ff;font-weight:400;margin-top:2px}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+.cd{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;text-align:left;color:#fff;font-weight:400;display:block;width:100%}
+.cd:hover{background:rgba(255,255,255,.14)}
+.cd small{display:block;color:#c9d0ff;font-size:13px;font-weight:600}
+.cd .t{display:block;font:600 24px/1.2 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:#fff;margin:4px 0 2px}
+.cd .t.soon,.head .big.soon{color:#ff7f86}td.soon{color:var(--down);font-weight:700}
+.cd .e{display:block;font-size:14px;color:#dfe3ff}
+.cd .e .g{font-size:16px}
+.cd.pin{border-color:var(--acc)}
+.pinhead{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:#c9d0ff;font-weight:600}
+.cd .x{float:right;background:none;border:0;color:#c9d0ff;min-height:28px;padding:0 4px;font-size:18px;line-height:1}
+.status{color:#c9d0ff;margin-top:16px}
+/* calendar */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar h2{margin:0}
+.nav{display:flex;gap:8px;align-items:center}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.alt .btn{background:var(--bg)}
+.btn:hover{border-color:var(--neu)}
+.filters{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}
+.filters label{display:flex;gap:8px;align-items:center;min-height:44px}
+.filters input{width:20px;height:20px;accent-color:var(--acc)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;color:var(--mute);font-weight:600;padding:4px 6px}
+.day{min-height:104px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.day:hover{border-color:var(--neu)}
+.day.blank{visibility:hidden}
+.day .n{font-weight:700;font-size:14px}
+.day.today .n{color:#fff;background:var(--acc);border-radius:99px;padding:0 7px;align-self:flex-start}
+.day.sel{outline:3px solid var(--acc);outline-offset:-1px}
+.chip{font-size:12px;line-height:1.3;padding:2px 6px;border-radius:6px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .g{font-size:13px}
+.chip.c-up{box-shadow:inset 3px 0 0 var(--up)}.chip.c-down{box-shadow:inset 3px 0 0 var(--down)}.chip.c-vol{box-shadow:inset 3px 0 0 var(--vol)}.chip.c-neu{box-shadow:inset 3px 0 0 var(--neu)}
+.chip.hot{background:var(--acc);color:#fff;box-shadow:none}
+.more{font-size:12px;color:var(--mute)}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--neu)}
+.dots i.hot{background:var(--acc)}
+@media(max-width:700px){.day{min-height:58px}.day .chip,.day .more{display:none}.dots{display:flex}}
+.detail{margin-top:20px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tm{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.ev b{display:block}
+.ev .g{font-size:18px;margin-right:6px}
+.pos{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;margin-right:6px;color:#fff;white-space:nowrap}
+.p-up{background:var(--up)}.p-down{background:var(--down)}.p-vol{background:var(--vol)}.p-neu{background:var(--neu)}
+.pinb{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;white-space:nowrap}
+.pinb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.empty{color:var(--mute);padding:16px 0}
+/* price */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.form input,.form select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.form input[type=number]{width:170px}
+.answer{font:600 clamp(26px,4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px}
+.answer .g{color:var(--acc)}
+.why{color:var(--mute);margin:0 0 18px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 22px}
+.lv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.lv small{display:block;color:var(--mute);font-size:13px}
+.lv b{font-size:18px;font-variant-numeric:tabular-nums}
+.lv.near{border-color:var(--acc)}
+tr.near td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{font-size:13px;font-weight:700;color:var(--acc)}
+/* concepts */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.cc p{margin:0;color:var(--mute)}
+.cc h3 .g{color:var(--acc);margin-right:6px}
+footer{color:var(--mute);font-size:15px}
+footer p{max-width:75ch}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <nav class="sib" aria-label="Other pages"><a href="market-briefing.html">Market briefing</a><a href="market-astro-clock.html">Market astro clock</a><a href="trading-numbers.html">Trading numbers</a><a href="bradley-siderograph.html">Bradley siderograph</a><span aria-current="page">Astro degrees desk</span><a href="./">BTC hour chart</a></nav>
+    <h1>Exact degrees, counted down</h1>
+    <p class="sub">Every planet reaching a critical degree, every aspect going exact to the arcminute, every station, lunation and eclipse, plus hits to Bitcoin's genesis chart. Times are in your time zone (<span id="tzn"></span>).</p>
+    <button class="head" id="head"><small>Next major event</small><span class="big" id="hcd">--</span><b id="ht">Computing the sky…</b><span class="when" id="hw"></span></button>
+    <div class="cds" id="cds"></div>
+    <div class="pinhead"><span>Your countdowns</span><span id="pinhint" style="font-weight:400">Pin any event in the calendar to count it down here.</span></div>
+    <div class="cds" id="pins"></div>
+    <p class="status" id="status">Loading the ephemeris…</p>
+  </div>
+</header>
+
+<section class="band" id="calendar">
+  <div class="wrap">
+    <div class="bar">
+      <h2 id="mh">Calendar</h2>
+      <div class="nav">
+        <button class="btn" id="prev" aria-label="Previous month">‹</button>
+        <button class="btn" id="thism">This month</button>
+        <button class="btn" id="next" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <label><input type="checkbox" id="f-crit" checked> Critical degrees (0° and 29°)</label>
+      <label><input type="checkbox" id="f-asp" checked> Exact aspects</label>
+      <label><input type="checkbox" id="f-st" checked> Stations</label>
+      <label><input type="checkbox" id="f-lun" checked> New and Full Moons, eclipses</label>
+      <label><input type="checkbox" id="f-btc" checked> Bitcoin chart hits</label>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="detail">
+      <h3 id="dh">Pick a day</h3>
+      <table id="daylist" class="stack"><thead><tr><th>Time</th><th>Event</th><th>Degree</th><th>Read</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="price">
+  <div class="wrap">
+    <h2>Price to degree</h2>
+    <p class="side">Gann's method maps price onto the 360° circle, so a planet's exact longitude becomes a price line. Lines use planet positions for <b id="lmom">now</b> (pick a calendar day to move them).</p>
+    <div class="form">
+      <label for="pr">Price<input type="number" id="pr" value="45000" min="0.01" step="any"></label>
+      <label for="sc">Scale<select id="sc"><option value="1">$1 = 1°</option><option value="10">$10 = 1°</option><option value="100">$100 = 1°</option><option value="1000">$1,000 = 1°</option></select></label>
+      <label for="hm">Lines from<select id="hm"><option value="1">Conjunctions only</option><option value="4">Every 90°</option><option value="8">Every 45°</option></select></label>
+    </div>
+    <p class="answer" id="pdeg"></p>
+    <p class="why" id="pwhy"></p>
+    <h3>Cardinal price levels</h3>
+    <div class="levels" id="card"></div>
+    <div class="cols">
+      <div>
+        <h3>Planetary price lines</h3>
+        <table id="plines" class="stack"><thead><tr><th>Planet</th><th>Degree</th><th>Line below</th><th>Line above</th><th>Nearest</th></tr></thead><tbody></tbody></table>
+        <p class="note">Orange rows sit within 0.5% of the price.</p>
+      </div>
+      <div>
+        <h3>Square of Nine</h3>
+        <p class="side" id="sq9a" style="margin-bottom:8px"></p>
+        <div class="levels" id="sq9" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="btc">
+  <div class="wrap cols">
+    <div>
+      <h2>Bitcoin's genesis chart</h2>
+      <p class="side">Cast for the genesis block, January 3, 2009 at 18:15:05 UTC. Traders watch slow planets crossing these exact degrees.</p>
+      <table id="natal"><thead><tr><th>Natal planet</th><th>Degree</th><th>Now in orb</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div>
+      <h2>Next hits</h2>
+      <p class="side">Transiting Sun (conjunctions) and Mars to Pluto (conjunctions, squares, oppositions) to the natal points.</p>
+      <table id="hits" class="stack"><thead><tr><th>When</th><th>Hit</th><th>In</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="sky">
+  <div class="wrap">
+    <h2>Degrees right now</h2>
+    <p class="side">Positions to the arcminute. Flags mark planets in the first degree of a sign (critical, cardinal if Aries, Cancer, Libra or Capricorn) or in the 29th.</p>
+    <table id="now" class="stack"><thead><tr><th>Planet</th><th>Degree</th><th>Longitude</th><th>Motion</th><th>Flag</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<section class="band" id="concepts">
+  <div class="wrap">
+    <h2>The concepts</h2>
+    <div class="cgrid">
+      <div class="cc"><h3><span class="g">☌&#xFE0E;</span>Partile aspects</h3><p>The closer an aspect is to exact, the more weight it gets. Many traders only act in the hour or two when it is within a few arcminutes.</p></div>
+      <div class="cc"><h3><span class="g">♈&#xFE0E;</span>Ingress and cardinal 0°</h3><p>A planet at 0°00′ of a sign marks a change of tone. The cardinal points (Aries, Cancer, Libra, Capricorn) are the seasonal turns Gann watched most.</p></div>
+      <div class="cc"><h3><span class="g">♓&#xFE0E;</span>Anaretic 29°</h3><p>The last degree of a sign, read as unstable and climactic: a theme reaching its peak before it changes.</p></div>
+      <div class="cc"><h3><span class="g">♄&#xFE0E;</span>Price to degree</h3><p>Price divided by the scale, taken around a 360° circle, becomes a zodiac degree. A planet's longitude plus whole turns becomes a price line.</p></div>
+      <div class="cc"><h3><span class="g">⊕</span>Square of Nine</h3><p>Gann's number spiral. Each full turn adds 2 to the square root of price, so levels 45°, 90°, 180° and 360° away are found by adding 0.25, 0.5, 1 and 2.</p></div>
+      <div class="cc"><h3><span class="g">₿</span>First-trade charts</h3><p>A chart cast for an asset's birth. Slow planets crossing its exact degrees are flagged as possible turning dates.</p></div>
+      <div class="cc"><h3><span class="g">☽&#xFE0E;</span>Eclipse degrees</h3><p>The degree of an eclipse stays sensitive for months. Transits that hit it to the arcminute are read as activations.</p></div>
+      <div class="cc"><h3><span class="g">♅&#xFE0E;</span>Stations</h3><p>A planet turning retrograde or direct stands still on one degree for days, which is why station dates are classic turning points.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band alt">
+  <div class="wrap">
+    <p>Positions come from the open-source Astronomy Engine (geocentric, tropical), so event times are astronomically real to the minute. Moon aspects and Moon ingresses are left out here; the Market astro clock covers them day by day.</p>
+    <p>Critical degrees, price lines and the Square of Nine are financial-astrology lore, not tested trading signals. With enough planets and scales some line always sits near any price, so treat them as levels to watch and wait for your chart to confirm.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const A=window.Astronomy;
+const H=36e5,D=864e5,VS='\uFE0E',STEP=6*H;
+const PP=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+const ALL=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+const GL={Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆',Pluto:'♇'};
+const g=p=>GL[p]+VS;
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SG=[...'♈♉♊♋♌♍♎♏♐♑♒♓'];
+const CARD=[0,3,6,9];
+const ASP=[{n:'conjunct',a:0,s:'☌'},{n:'sextile',a:60,s:'⚹'},{n:'square',a:90,s:'□'},{n:'trine',a:120,s:'△'},{n:'opposite',a:180,s:'☍'}];
+const ASPBY=a=>ASP.find(x=>x.a===(a>180?360-a:a));
+const ROLE={Sun:'trend and leadership',Moon:'crowd mood',Mercury:'headlines, data and volume',Venus:'buying appetite and money flow',Mars:'aggression and sharp moves',Jupiter:'optimism and expansion',Saturn:'fear, contraction and support tests',Uranus:'sudden reversals and gaps',Neptune:'confusion and fakeouts',Pluto:'big-money, forced moves'};
+const TONE={up:'Bullish lean',down:'Bearish lean',vol:'Volatile',neu:'Neutral'};
+const OUT=['Jupiter','Saturn','Uranus','Neptune','Pluto'];
+const FAST=['Sun','Mercury','Venus'];
+const GEN=Date.UTC(2009,0,3,18,15,5);
+const CATS=['crit','asp','st','lun','btc'];
+
+/* ---------- astronomy ---------- */
+const n180=x=>((x+180)%360+360)%360-180;
+const n360=x=>(x%360+360)%360;
+function lon(b,t){const d=new Date(t);if(b==='Moon')return A.EclipticGeoMoon(d).lon;if(b==='Sun')return A.SunPosition(d).elon;return A.Ecliptic(A.GeoVector(b,d,true)).elon}
+const speed=(b,t)=>n180(lon(b,t+3*H)-lon(b,t-3*H));
+function bis(f,a,b){let fa=f(a);for(let i=0;i<26;i++){const m=(a+b)/2,fm=f(m);if((fm<0)===(fa<0)){a=m;fa=fm}else b=m}return (a+b)/2}
+const pad=n=>String(n).padStart(2,'0');
+function dm(l){const x=n360(l),s=Math.floor(x/30);let d=x-s*30,dd=Math.floor(d),mm=Math.floor((d-dd)*60);return dd+'°'+pad(mm)+'′ '+SIGNS[s]}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+let NATAL={};
+function pairTone(p,q,k){const has=x=>p===x||q===x;if(has('Uranus')||has('Pluto'))return 'vol';if(k!=='h'&&(has('Jupiter')||has('Venus')))return 'up';if(k!=='s'&&(has('Saturn')||has('Mars')||has('Neptune')))return 'down';return 'neu'}
+const kindOf=a=>a===0?'c':a===60||a===120?'s':'h';
+
+function mk(k,t,o){
+  const e=Object.assign({k,t},o);
+  if(k==='ing'){e.card=CARD.includes(o.sign)&&!o.rx;e.cat='crit';e.gl=g(o.p)+' → '+SG[o.sign]+VS;e.title=o.p+' enters '+SIGNS[o.sign]+(o.rx?' (retrograde)':'');e.pos=o.rx?'29°59′ '+SIGNS[o.sign]:'0°00′ '+SIGNS[o.sign];
+    e.read=e.card?'A cardinal point: the strongest seasonal turn in Gann’s work.':'A change of tone for '+ROLE[o.p]+'.';e.tone=e.card?'vol':'neu';e.w=e.card?5:FAST.includes(o.p)?3:4}
+  else if(k==='ana'){e.cat='crit';e.gl=g(o.p)+' 29°';e.title=o.p+' reaches 29° '+SIGNS[o.sign];e.pos='29°00′ '+SIGNS[o.sign];e.read='The anaretic degree: unstable and climactic for '+ROLE[o.p]+'.';e.tone='vol';e.w=FAST.includes(o.p)?2:3}
+  else if(k==='st'){e.cat='st';e.gl=g(o.p)+(o.rx?' Rx':' D');e.title=o.p+' stations '+(o.rx?'retrograde':'direct');e.pos=dm(lon(o.p,t));e.read='Stands still on this degree for days: a classic turning point for '+ROLE[o.p]+'.';e.tone='vol';e.w=['Mercury','Venus','Mars'].includes(o.p)?5:4}
+  else if(k==='asp'){e.cat='asp';const kk=kindOf(o.as.a);e.gl=g(o.p)+' '+o.as.s+VS+' '+g(o.q);e.title=o.p+' '+o.as.n+' '+o.q;e.pos=dm(lon(o.p,t))+' · '+dm(lon(o.q,t));
+    e.read=cap(ROLE[o.p])+(kk==='s'?' supports ':kk==='h'?' clashes with ':' fuses with ')+ROLE[o.q]+'. Exact to the arcminute.';e.tone=pairTone(o.p,o.q,kk);e.w=OUT.includes(o.p)&&OUT.includes(o.q)?4:3}
+  else if(k==='lun'){e.cat='lun';e.gl=(o.full?'○':'●')+VS;e.title=(o.full?'Full':'New')+' Moon';e.pos=dm(o.l);e.read=o.full?'Climax and reversal risk.':'A turning point: new trends tend to start near here.';e.tone=o.full?'vol':'neu';e.w=3}
+  else if(k==='ecl'){e.cat='lun';e.gl=(o.solar?'☉':'☽')+VS+'◐'+VS;e.title=cap(o.kind)+' '+(o.solar?'solar':'lunar')+' eclipse';e.pos=dm(o.l);e.read='This degree stays sensitive for months; transits that hit it are read as activations.';e.tone='vol';e.w=5}
+  else if(k==='btc'){e.cat='btc';e.gl=g(o.p)+' '+o.as.s+VS+' ₿'+g(o.q);e.title=o.p+' '+o.as.n+' Bitcoin’s natal '+o.q;e.pos=dm(NATAL[o.q]);
+    const base=o.p==='Jupiter'?'up':o.p==='Saturn'||o.p==='Neptune'?'down':o.p==='Sun'?'neu':'vol';e.tone=base==='up'&&o.as.a!==0?'vol':base;
+    e.read='Genesis chart: natal '+o.q+' at '+dm(NATAL[o.q])+'. Transit '+o.p+' brings '+ROLE[o.p]+'.';e.w=o.p==='Sun'?2:['Saturn','Uranus','Neptune','Pluto'].includes(o.p)?4:3}
+  return e;
+}
+
+function compute(t0,t1){
+  const n=Math.ceil((t1-t0)/STEP)+1,T=i=>t0+i*STEP,L={},ev=[];
+  for(const p of PP){const a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=lon(p,T(i));L[p]=a}
+  for(const p of PP){
+    const a=L[p];
+    for(let i=1;i<n;i++){
+      const fwd=n180(a[i]-a[i-1])>0;
+      const s0=Math.floor(n360(a[i-1])/30),s1=Math.floor(n360(a[i])/30);
+      if(s0!==s1){const b=(fwd?s1:s0)*30;ev.push(mk('ing',bis(x=>n180(lon(p,x)-b),T(i-1),T(i)),{p,sign:s1,rx:!fwd}))}
+      const q0=Math.floor(n360(a[i-1]+1)/30),q1=Math.floor(n360(a[i]+1)/30);
+      if(fwd&&q0!==q1){const b=q1*30-1;ev.push(mk('ana',bis(x=>n180(lon(p,x)-b),T(i-1),T(i)),{p,sign:(q1+11)%12}))}
+    }
+    if(p!=='Sun')for(let i=2;i<n;i++){
+      const v0=n180(a[i-1]-a[i-2]),v1=n180(a[i]-a[i-1]);
+      if((v0<0)!==(v1<0))ev.push(mk('st',bis(x=>speed(p,x),T(i-2),T(i)),{p,rx:v1<0}));
+    }
+  }
+  for(let i=0;i<PP.length;i++)for(let j=i+1;j<PP.length;j++){
+    const p=PP[i],q=PP[j],a=L[p],b=L[q];
+    for(let k=1;k<n;k++){
+      const d0=n360(a[k-1]-b[k-1]),d1=n360(a[k]-b[k]);
+      for(const as of ASP)for(const ang of (as.a%180?[as.a,360-as.a]:[as.a])){
+        const g0=n180(d0-ang),g1=n180(d1-ang);
+        if(Math.abs(g0)<20&&Math.abs(g1)<20&&(g0<0)!==(g1<0))ev.push(mk('asp',bis(x=>n180(lon(p,x)-lon(q,x)-ang),T(k-1),T(k)),{p,q,as}));
+      }
+    }
+  }
+  for(const p of ['Sun','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto']){
+    const a=L[p];
+    for(const q of ALL)for(const ang of (p==='Sun'?[0]:[0,90,180,270])){
+      const N=NATAL[q]+ang;
+      for(let k=1;k<n;k++){
+        const g0=n180(a[k-1]-N),g1=n180(a[k]-N);
+        if(Math.abs(g0)<20&&Math.abs(g1)<20&&(g0<0)!==(g1<0))ev.push(mk('btc',bis(x=>n180(lon(p,x)-N),T(k-1),T(k)),{p,q,as:ASPBY(ang)}));
+      }
+    }
+  }
+  try{let q=A.SearchMoonQuarter(new Date(t0));while(q.time.date.getTime()<t1){const t=q.time.date.getTime();if(q.quarter%2===0)ev.push(mk('lun',t,{full:q.quarter===2,l:lon('Moon',t)}));q=A.NextMoonQuarter(q)}}catch(err){}
+  try{let e=A.SearchLunarEclipse(new Date(t0));while(e.peak.date.getTime()<t1){const t=e.peak.date.getTime();ev.push(mk('ecl',t,{solar:false,kind:e.kind,l:lon('Moon',t)}));e=A.NextLunarEclipse(e.peak)}}catch(err){}
+  try{let e=A.SearchGlobalSolarEclipse(new Date(t0));while(e.peak.date.getTime()<t1){const t=e.peak.date.getTime();ev.push(mk('ecl',t,{solar:true,kind:e.kind,l:lon('Sun',t)}));e=A.NextGlobalSolarEclipse(e.peak)}}catch(err){}
+  return ev.filter(e=>e.t>=t0&&e.t<t1).sort((a,b)=>a.t-b.t);
+}
+
+/* ---------- formatting ---------- */
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'local';
+const fT=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' AM',' am').replace(' PM',' pm');
+const fD=(t,o)=>new Date(t).toLocaleDateString('en-US',o||{weekday:'short',month:'short',day:'numeric'});
+const fDT=t=>fD(t)+', '+fT(t);
+function cdText(ms){if(ms<=0)return 'Now passed';const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'d ':'')+pad(h)+'h '+pad(m)+'m '+pad(x)+'s'}
+const money=v=>'$'+v.toLocaleString('en-US',{maximumFractionDigits:v>=1000?0:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+/* ---------- state ---------- */
+let cfg={f:{crit:true,asp:true,st:true,lun:true,btc:true},pr:45000,sc:'1',hm:'1'},pins=[];
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('degrees.cfg')||'{}'))}catch(e){}
+try{pins=JSON.parse(localStorage.getItem('degrees.pins')||'[]').filter(p=>p&&isFinite(p.t)&&typeof p.title==='string')}catch(e){pins=[]}
+const save=()=>{try{localStorage.setItem('degrees.cfg',JSON.stringify(cfg));localStorage.setItem('degrees.pins',JSON.stringify(pins))}catch(e){}};
+let WIN=null,month=null,sel=null;const cache=new Map();
+const now=()=>Date.now();
+
+function monthRange(y,m){return [new Date(y,m,1).getTime(),new Date(y,m+1,1).getTime()]}
+function eventsFor(t0,t1){
+  if(WIN&&t0>=WIN.t0&&t1<=WIN.t1)return WIN.ev.filter(e=>e.t>=t0&&e.t<t1);
+  const key=t0+'|'+t1;if(!cache.has(key))cache.set(key,compute(t0-D,t1+D));
+  return cache.get(key).filter(e=>e.t>=t0&&e.t<t1);
+}
+const shown=e=>cfg.f[e.cat]!==false;
+
+/* ---------- countdowns ---------- */
+const CDS=[['Next exact aspect',e=>e.k==='asp'],['Next ingress',e=>e.k==='ing'],['Next cardinal ingress',e=>e.card],['Next 29° (anaretic)',e=>e.k==='ana'],['Next station',e=>e.k==='st'],['Next New or Full Moon',e=>e.k==='lun'],['Next eclipse',e=>e.k==='ecl'],['Next Bitcoin chart hit',e=>e.k==='btc']];
+function cdCard(label,e,pin){
+  if(!e)return '<div class="cd"><small>'+label+'</small><span class="t">Beyond this year</span></div>';
+  return '<button class="cd'+(pin?' pin':'')+'" data-go="'+e.t+'"><small>'+esc(label)+(pin?'<span class="x" role="button" aria-label="Remove countdown" data-unpin="'+e.t+'|'+esc(e.title)+'">×</span>':'')+'</small><span class="t" data-cd="'+e.t+'">'+cdText(e.t-now())+'</span><span class="e"><span class="g">'+(e.gl||'')+'</span> '+esc(e.title)+'</span><span class="e">'+fDT(e.t)+'</span></button>';
+}
+function renderCountdowns(){
+  const up=WIN.ev.filter(e=>e.t>now());
+  $('cds').innerHTML=CDS.map(([l,f])=>cdCard(l,up.find(f))).join('');
+  const h=up.find(e=>e.w>=4);
+  if(h){$('head').dataset.go=h.t;$('hcd').dataset.cd=h.t;$('hcd').textContent=cdText(h.t-now());$('ht').innerHTML='<span class="g">'+h.gl+'</span> '+h.title;$('hw').textContent=fDT(h.t)+' · '+h.pos}
+  $('pins').innerHTML=pins.map(p=>cdCard('Pinned',p,true)).join('');
+  $('pinhint').style.display=pins.length?'none':'';tick();
+}
+function tick(){for(const el of document.querySelectorAll('[data-cd]')){const ms=+el.dataset.cd-now();el.textContent=cdText(ms);el.classList.toggle('soon',ms>0&&ms<=12*H)}}
+
+/* ---------- calendar ---------- */
+function renderCal(){
+  const [y,m]=month,[t0,t1]=monthRange(y,m),ev=eventsFor(t0,t1).filter(shown);
+  $('mh').textContent=new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const by={};for(const e of ev)(by[dayKey(e.t)]=by[dayKey(e.t)]||[]).push(e);
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="dow">'+d+'</div>').join('');
+  const lead=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),tk=dayKey(now());
+  for(let i=0;i<lead;i++)h+='<div class="day blank"></div>';
+  for(let d=1;d<=days;d++){
+    const t=new Date(y,m,d).getTime(),k=dayKey(t),list=(by[k]||[]).slice().sort((a,b)=>b.w-a.w||a.t-b.t),top=list.slice(0,3);
+    h+='<button class="day'+(k===tk?' today':'')+(sel===k?' sel':'')+'" data-day="'+t+'" aria-label="'+fD(t,{month:'long',day:'numeric'})+', '+list.length+' events"><span class="n">'+d+'</span>'+
+      top.map(e=>'<span class="chip c-'+e.tone+(e.w>=5?' hot':'')+'"><span class="g">'+e.gl+'</span> '+e.title.replace(' (retrograde)',' Rx')+'</span>').join('')+
+      (list.length>3?'<span class="more">+'+(list.length-3)+' more</span>':'')+
+      '<span class="dots">'+list.map(e=>'<i'+(e.w>=5?' class="hot"':'')+'></i>').join('')+'</span></button>';
+  }
+  $('cal').innerHTML=h;
+}
+const isPinned=(t,title)=>pins.some(p=>p.t===t&&p.title===title);
+function renderDay(){
+  if(!sel){$('dh').textContent='Pick a day';$('daylist').tBodies[0].innerHTML='<tr><td colspan="5" class="empty">Tap a day in the calendar to see every exact time.</td></tr>';return}
+  const [y,mo,d]=sel.split('-').map(Number),t0=new Date(y,mo-1,d).getTime(),t1=new Date(y,mo-1,d+1).getTime();
+  const list=eventsFor(t0,t1).filter(shown);
+  $('dh').textContent=fD(t0,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+list.length+' event'+(list.length===1?'':'s');
+  $('daylist').tBodies[0].innerHTML=list.length?list.map(e=>{const on=isPinned(e.t,e.title);return '<tr><td class="tm">'+fT(e.t)+'</td><td class="ev"><b><span class="g">'+e.gl+'</span>'+e.title+'</b></td><td class="pos">'+e.pos+'</td><td><span class="pill p-'+e.tone+'">'+TONE[e.tone]+'</span>'+e.read+'</td><td><button class="pinb'+(on?' on':'')+'" data-pin="'+e.t+'" data-title="'+esc(e.title)+'" data-gl="'+esc(e.gl)+'">'+(on?'Pinned':'Pin countdown')+'</button></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">No exact events on this day with these filters.</td></tr>';
+  renderPrice();
+}
+
+/* ---------- price ---------- */
+function linesMoment(){
+  if(!sel||sel===dayKey(now()))return {t:now(),label:'now'};
+  const [y,mo,d]=sel.split('-').map(Number),t=new Date(y,mo-1,d,12).getTime();
+  return {t,label:'noon on '+fD(t,{month:'long',day:'numeric',year:'numeric'})};
+}
+function renderPrice(){
+  const P=parseFloat($('pr').value),sc=+$('sc').value,hm=+$('hm').value;
+  if(!(P>0)){$('pdeg').textContent='Enter a price above zero';return}
+  const v=P/sc,dg=n360(v),turns=Math.floor(v/360),s=Math.floor(dg/30);
+  $('pdeg').innerHTML=money(P)+' → <span class="g">'+SG[s]+VS+'</span> '+dm(dg);
+  $('pwhy').textContent=money(P)+' ÷ '+sc+' = '+(+v.toFixed(2)).toLocaleString('en-US')+'°, which is '+turns+' full turn'+(turns===1?'':'s')+' plus '+dg.toFixed(2)+'°.'+(dg%90<0.5||dg%90>89.5?' That is a cardinal price.':'');
+  const b=Math.floor(v/90)*90,lv=[b-90,b,b+90,b+180].map(x=>({p:x*sc,s:SIGNS[Math.floor(n360(x)/30)]}));
+  $('card').innerHTML=lv.map(x=>'<div class="lv'+(Math.abs(x.p-P)/P<0.005?' near':'')+'"><small>0° '+x.s+'</small><b>'+money(x.p)+'</b></div>').join('');
+  const M=linesMoment();$('lmom').textContent=M.label;
+  const offs=Array.from({length:hm},(_,i)=>i*360/hm),rows=[];
+  for(const p of ALL){
+    const L=lon(p,M.t);let lo=null,hi=null;
+    for(const o of offs){const base=n360(L+o),k=Math.floor((v-base)/360),a=(base+360*k)*sc,c=a+360*sc;if(a<=P&&(!lo||a>lo.p))lo={p:a,o};if(c>P&&(!hi||c<hi.p))hi={p:c,o}}
+    const dist=Math.min(P-lo.p,hi.p-P)/P*100;rows.push({p,L,lo,hi,dist});
+  }
+  rows.sort((a,b)=>a.dist-b.dist);
+  const tag=o=>o?' <span class="g" title="'+o+'° from the planet">+'+o+'°</span>':'';
+  $('plines').tBodies[0].innerHTML=rows.map(r=>'<tr class="'+(r.dist<0.5?'near':'')+'"><td><span class="g">'+g(r.p)+'</span> '+r.p+'</td><td class="num">'+dm(r.L)+'</td><td class="num">'+money(r.lo.p)+tag(r.lo.o)+'</td><td class="num">'+money(r.hi.p)+tag(r.hi.o)+'</td><td class="num">'+r.dist.toFixed(2)+'%</td></tr>').join('');
+  const r=Math.sqrt(P),ang=n360(r*180-225);
+  $('sq9a').textContent=money(P)+' sits at '+ang.toFixed(1)+'° on the Square of Nine. Levels below and above:';
+  $('sq9').innerHTML=[-360,360,-180,180,-90,90,-45,45].map(a=>{const x=(r+a/180)**2;return '<div class="lv"><small>'+(a>0?'+':'−')+Math.abs(a)+'° '+(a>0?'above':'below')+'</small><b>'+(x>0?money(x):'–')+'</b></div>'}).join('');
+  cfg.pr=P;cfg.sc=$('sc').value;cfg.hm=$('hm').value;save();
+}
+
+/* ---------- natal and sky ---------- */
+function renderNatal(){
+  const t=now();
+  $('natal').tBodies[0].innerHTML=ALL.map(q=>{
+    const hits=['Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'].map(p=>{const d=n360(lon(p,t)-NATAL[q]);for(const a of [0,90,180,270]){const off=Math.abs(n180(d-a));if(off<1)return g(p)+' '+ASPBY(a).s+VS+' '+off.toFixed(2)+'°'}return ''}).filter(Boolean);
+    return '<tr><td><span class="g">'+g(q)+'</span> '+q+'</td><td class="num">'+dm(NATAL[q])+'</td><td class="num">'+(hits.join(', ')||'–')+'</td></tr>'}).join('');
+  const up=WIN.ev.filter(e=>e.k==='btc'&&e.t>t).slice(0,8);
+  $('hits').tBodies[0].innerHTML=up.map(e=>'<tr><td class="tm">'+fD(e.t,{month:'short',day:'numeric',year:'numeric'})+'</td><td class="ev"><b><span class="g">'+e.gl+'</span>'+e.title.replace('Bitcoin’s natal','natal')+'</b></td><td class="num" data-cd="'+e.t+'">'+cdText(e.t-t)+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">No hits in the next year.</td></tr>';
+}
+function renderSky(){
+  const t=now();
+  $('now').tBodies[0].innerHTML=ALL.map(p=>{
+    const L=lon(p,t),d=L%30,s=Math.floor(L/30),rx=p!=='Sun'&&p!=='Moon'&&speed(p,t)<0;
+    const f=d<1?(CARD.includes(s)?'Cardinal 0°':'Critical 0°'):d>=29?'Anaretic 29°':'';
+    return '<tr><td><span class="g">'+g(p)+'</span> '+p+'</td><td class="num">'+dm(L)+'</td><td class="num">'+L.toFixed(2)+'°</td><td>'+(rx?'<span class="flag">Retrograde</span>':'Direct')+'</td><td>'+(f?'<span class="flag">'+f+'</span>':'')+'</td></tr>'}).join('');
+}
+
+/* ---------- controls ---------- */
+function go(t){const d=new Date(t);month=[d.getFullYear(),d.getMonth()];sel=dayKey(t);renderCal();renderDay();$('calendar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('prev').addEventListener('click',()=>{const d=new Date(month[0],month[1]-1,1);month=[d.getFullYear(),d.getMonth()];renderCal()});
+$('next').addEventListener('click',()=>{const d=new Date(month[0],month[1]+1,1);month=[d.getFullYear(),d.getMonth()];renderCal()});
+$('thism').addEventListener('click',()=>{const d=new Date();month=[d.getFullYear(),d.getMonth()];sel=dayKey(now());renderCal();renderDay()});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){sel=dayKey(+b.dataset.day);renderCal();renderDay()}});
+$('daylist').addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(!b)return;const t=+b.dataset.pin,title=b.dataset.title;
+  if(isPinned(t,title))pins=pins.filter(p=>!(p.t===t&&p.title===title));else pins.push({t,title,gl:b.dataset.gl});pins.sort((a,b)=>a.t-b.t);save();renderDay();renderCountdowns()});
+for(const id of ['cds','pins'])$(id).addEventListener('click',e=>{
+  const x=e.target.closest('[data-unpin]');if(x){e.stopPropagation();const [t,...r]=x.dataset.unpin.split('|');const title=r.join('|');pins=pins.filter(p=>!(p.t===+t&&p.title===title));save();renderCountdowns();if(sel)renderDay();return}
+  const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('head').addEventListener('click',()=>{if($('head').dataset.go)go(+$('head').dataset.go)});
+for(const c of CATS){const el=$('f-'+c);el.checked=cfg.f[c]!==false;el.addEventListener('change',()=>{cfg.f[c]=el.checked;save();renderCal();renderDay()})}
+$('pr').value=cfg.pr;$('sc').value=cfg.sc;$('hm').value=cfg.hm;
+for(const id of ['pr','sc','hm'])$(id).addEventListener('input',renderPrice);
+addEventListener('claude:export',e=>e.detail.setRows('#daylist',[...$('daylist').tBodies[0].rows].filter(r=>r.cells.length>1).map(r=>({Time:r.cells[0].textContent,Event:r.cells[1].textContent,Degree:r.cells[2].textContent,Read:r.cells[3].textContent}))));
+$('tzn').textContent=TZ.replace(/_/g,' ');
+
+function start(){
+  if(!A){$('status').textContent='The astronomy library did not load. Check your connection and reload.';return}
+  for(const q of ALL)NATAL[q]=lon(q,GEN);
+  const d=new Date();month=[d.getFullYear(),d.getMonth()];sel=dayKey(now());
+  const t0=monthRange(month[0],month[1])[0]-7*D,t1=now()+400*D;
+  $('status').textContent='Computing every exact degree for the next 13 months…';
+  setTimeout(()=>{
+    try{
+      WIN={t0,t1,ev:compute(t0,t1)};
+      $('status').textContent=WIN.ev.filter(e=>e.t>now()).length+' exact events ahead in the next 13 months.';
+      renderCountdowns();renderCal();renderDay();renderNatal();renderSky();
+      setInterval(tick,1000);
+      setInterval(()=>{renderCountdowns();renderSky()},60000);
+    }catch(err){$('status').textContent='Something went wrong computing the sky: '+err.message}
+  },30);
+}
+document.fonts&&document.fonts.ready?document.fonts.ready.then(start):start();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

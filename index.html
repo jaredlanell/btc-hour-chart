@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0e9470,#35d1a0);--down:light-dark(#d33440,#ff6b73);--acc:#ff7a3d;--now:light-dark(#d9500f,#ff7a3d);--prev:light-dark(#2563c9,#6fa8ff);
+--rise:light-dark(#a06a00,#ffd34d);--set:light-dark(#b3246b,#ff8fc0);
 --Sun:light-dark(#a87400,#f2c14b);--Moon:light-dark(#4f7393,#b9d3ea);--Mercury:light-dark(#0b7f8c,#5fd0da);--Venus:light-dark(#b0418a,#f29ad2);--Mars:light-dark(#c22f2f,#ff7d6e);--Jupiter:light-dark(#7a3fd1,#c09bff);--Saturn:light-dark(#77603a,#cdb58a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -17,6 +18,7 @@ header{background:var(--band);color:#fff;padding:18px max(2.5vw,16px)}
 main{padding:14px max(2.5vw,16px) 48px}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
 h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:26px;margin:32px 0 8px}
+.sib{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 16px;font-size:14px;color:#c9d0ff;font-weight:600}.sib a{color:inherit;text-underline-offset:3px}
 .top{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:end;justify-content:space-between}
 .px{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
 .px small{display:block;font-size:14px;font-weight:600;color:#c9d0ff;margin-top:4px}
@@ -57,6 +59,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 </head>
 <body>
 <header>
+<nav class="sib" aria-label="Other pages"><a href="market-briefing.html">Market briefing</a><a href="market-astro-clock.html">Market astro clock</a><a href="trading-numbers.html">Trading numbers</a><a href="bradley-siderograph.html">Bradley siderograph</a><a href="astro-degrees-desk.html">Astro degrees desk</a><span aria-current="page">BTC hour chart</span></nav>
 <div class="top"><div><h1>BTC hour chart</h1><div id="nexth"></div></div><div class="px"><span id="price">Loading</span><small id="live">Connecting</small></div></div>
 </header>
 <main>
@@ -66,6 +69,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <div id="pl" role="group" aria-label="Planetary hours shown"></div>
 <label>ORB <select id="len"><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
 <label>from <select id="anc"><option value="ny">8:30 am Chicago</option><option value="utc">UTC midnight</option></select></label>
+<button id="sunb">Sunrise and sunset</button>
 <div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
 </div>
 <div id="read"></div>
@@ -75,6 +79,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <h2>Today's hours</h2>
 <table><thead><tr><th>Hour</th><th>Chicago time</th><th>What happens in it</th><th>BTC move</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="note">Click a row to jump to it on the chart. Each hour is named after its biggest event: US data and Fed news first, then the stock open and close, planet and Moon events, Fortuna, other market clocks, and last a planet rising, setting, or at its highest or lowest. The Lot of Fortune uses the day formula while the Sun is up and the night formula after sunset.</p>
+<p class="note">The gold pair of lines marks sunrise in Chicago: it begins at first light (civil dawn) and ends when the Sun comes up. The pink pair marks sunset: it begins when the Sun goes down and ends at last light (civil dusk).</p>
 <p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
 <p class="note">All times are Chicago time, and planetary hours are worked out for Chicago’s sunrise and sunset, so they will differ where you are. Charts by <a href="https://www.tradingview.com/" style="color:inherit">TradingView Lightweight Charts</a>.</p>
 </main>
@@ -85,7 +90,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 {
 const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
 const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
-let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny'};
+let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('btchour.cfg',JSON.stringify(cfg))}catch(e){}};
 const clk=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:CT,hour:'numeric',minute:'2-digit'}).replace(' AM',' am').replace(' PM',' pm');
@@ -95,7 +100,7 @@ const span=ms=>{const m=Math.max(1,Math.ceil(ms/M));return m>=60?Math.floor(m/60
 const OFF=offset(Date.now(),CT);              /* chart axis runs on Chicago time */
 const cs=t=>(t+OFF)/1000,un=s=>s*1000-OFF;
 const col=n=>{const p=$('msg'),o=p.style.color;p.style.color='var(--'+n+')';const c=getComputedStyle(p).color;p.style.color=o;return c};
-let C={};const colors=()=>{for(const n of ['bg','ink','mute','line','up','down','now','prev',...CH])C[n]=col(n)};colors();
+let C={};const colors=()=>{for(const n of ['bg','ink','mute','line','up','down','now','prev','rise','set',...CH])C[n]=col(n)};colors();
 
 /* ---------- chart ---------- */
 const LC=LightweightCharts;
@@ -149,8 +154,27 @@ function back(c,W,Ht){
     c.globalAlpha=1;c.strokeStyle=C[k];c.lineWidth=1.5;c.setLineDash(k==='prev'?[6,4]:[]);for(const q of [y,z]){c.beginPath();c.moveTo(a,q);c.lineTo(b,q);c.stroke()}c.setLineDash([])};
   const[a0]=anchors();box(orbs[1],'prev',a0+D);box(orbs[0],'now',a0+D);c.globalAlpha=1;
 }
+/* first light to sunrise, and sunset to last light: two lines each, with the stretch between them tinted */
+function sunsIn(t0,t1){const out=[],e=ymdStr(ymdOf(t1,CT));let d=ymdOf(t0,CT);for(let i=0;i<60;i++){out.push(...sunDay(d));if(ymdStr(d)===e)break;d=addDays(d,1)}return out}
+function sunLines(c,v,per,W,Ht,tags){
+  if(!cfg.sun||per*24<40)return;
+  for(const u of sunsIn(...v)){const a=X(u.s),b=X(u.e);c.fillStyle=c.strokeStyle=C[u.k];c.globalAlpha=.16;c.fillRect(a,0,b-a,Ht);c.globalAlpha=1;c.lineWidth=2;
+    for(const[x,n,t,side]of[[a,u.a,u.s,-1],[b,u.b,u.e,1]]){
+      c.beginPath();c.moveTo(Math.round(x),0);c.lineTo(Math.round(x),Ht);c.stroke();
+      if(per*24<110||x<0||x>W)continue;
+      const l=n+' '+clk(t);c.save();c.font='700 13px Figtree, sans-serif';c.textBaseline='middle';
+      /* slide up past any opening range name in the way */
+      const lx=x+side*11,lw=c.measureText(l).width+6;let y=Ht-8;for(const g of [...tags].sort((p,q)=>q.y-p.y))if(lx+9>W-c.measureText(g.s).width-14&&g.y+16>y-lw&&g.y<y+4)y=g.y-6;if(y-lw<0)y=Ht-8;
+      c.translate(lx,y);c.rotate(-Math.PI/2);
+      c.globalAlpha=.8;c.fillStyle=C.bg;c.fillRect(-3,-8,c.measureText(l).width+6,16);c.globalAlpha=1;c.fillStyle=C[u.k];c.fillText(l,0,0);c.restore()}}
+}
 function front(c,W,Ht){
   const v=visible(W);if(!v)return;const per=X(v[0]+H)-X(v[0]);
+  /* range names, kept apart when the two ranges sit close together */
+  c.font='700 13px Figtree, sans-serif';const tags=[];
+  for(const[r,k,n]of[[orbs[1],'prev','Yesterday'],[orbs[0],'now','Today']])if(r&&!r.wait)for(const[p,s,up]of[[r.hi,'high',1],[r.lo,'low',0]]){const y=candles.priceToCoordinate(p);if(y!==null)tags.push({k,s:n+' ORB '+s+' '+usd(p),y:up?y-17:y+4})}
+  tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<17)tags[i].y=tags[i-1].y+17;
+  sunLines(c,v,per,W,Ht,tags);
   c.textBaseline='top';
   if(per*.7>=7){
     const hs=hoursIn(...v);
@@ -167,11 +191,8 @@ function front(c,W,Ht){
   }
   /* now */
   const nx=X(Date.now());if(nx!==null){c.strokeStyle=C.ink;c.globalAlpha=.5;c.setLineDash([2,3]);c.beginPath();c.moveTo(nx,0);c.lineTo(nx,Ht);c.stroke();c.setLineDash([]);c.globalAlpha=1}
-  /* range names, kept apart when the two ranges sit close together */
-  c.font='700 13px Figtree, sans-serif';const tags=[];
-  for(const[r,k,n]of[[orbs[1],'prev','Yesterday'],[orbs[0],'now','Today']])if(r&&!r.wait)for(const[p,s,up]of[[r.hi,'high',1],[r.lo,'low',0]]){const y=candles.priceToCoordinate(p);if(y!==null)tags.push({k,s:n+' ORB '+s+' '+usd(p),y:up?y-17:y+4})}
-  tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<17)tags[i].y=tags[i-1].y+17;
-  for(const t of tags){const w=c.measureText(t.s).width,x=W-w-10;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,t.y-1,w+8,16);c.globalAlpha=1;c.fillStyle=C[t.k];c.fillText(t.s,x,t.y)}
+  c.font='700 13px Figtree, sans-serif';c.textBaseline='top';
+  for(const t of tags){const w=c.measureText(t.s).width;const x=W-w-10;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,t.y-1,w+8,16);c.globalAlpha=1;c.fillStyle=C[t.k];c.fillText(t.s,x,t.y)}
 }
 const view=(z,f)=>({zOrder:()=>z,renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:c,mediaSize:s})=>{c.save();f(c,s.width,s.height);c.restore()})})});
 const views=[view('bottom',back),view('top',front)];
@@ -254,10 +275,11 @@ setInterval(table,30000);
 function controls(){
   $('tf').innerHTML=Object.keys(TF).map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===cfg.tf)+'">'+k+'</button>').join('');
   $('pl').innerHTML=['Mars','Moon','Jupiter','Saturn','Sun','Venus','Mercury'].map(k=>'<button data-k="'+k+'" style="--c:var(--'+k+')" aria-pressed="'+cfg.pl.includes(k)+'">'+k+'</button>').join('');
-  $('len').value=cfg.len;$('anc').value=cfg.anc;
+  $('sunb').setAttribute('aria-pressed',cfg.sun);$('len').value=cfg.len;$('anc').value=cfg.anc;
 }
 $('tf').onclick=e=>{const k=e.target.dataset.k;if(!k||k===cfg.tf)return;cfg.tf=k;save();controls();ready=false;bars=[];load()};
 $('pl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg.pl=cfg.pl.includes(k)?cfg.pl.filter(x=>x!==k):cfg.pl.concat(k);save();controls();table();tick()};
+$('sunb').onclick=()=>{cfg.sun=!cfg.sun;save();controls();redraw()};
 const again=()=>{save();if(ready){tick();chart.priceScale('right').applyOptions({autoScale:true})}};
 $('len').onchange=e=>{cfg.len=+e.target.value;again()};$('anc').onchange=e=>{cfg.anc=e.target.value;again()};
 $('vToday').onclick=()=>ready&&viewToday();

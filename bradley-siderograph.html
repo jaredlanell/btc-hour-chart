@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bradley siderograph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0e9470,#35d1a0);--down:light-dark(#d33440,#ff6b73);--acc:#ff7a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.5vw,50px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+p{margin:0}
+.hero{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+.sib{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 20px;font-size:14px;color:#c9d0ff;font-weight:600}.sib a{color:inherit;text-underline-offset:3px}
+.sub{font-size:18px;color:#dfe3ff;margin-top:12px}
+#cd{font:600 clamp(26px,3.4vw,36px)/1.1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+#cd.soon{color:#ff7f86}
+.top small{display:block;color:#c9d0ff;font-size:14px;font-weight:600}
+#chart{display:block;width:100%;height:clamp(300px,46vh,470px);margin-top:22px;touch-action:pan-y;cursor:crosshair}
+#chart text{font:14px Figtree,sans-serif;fill:#c9d0ff}
+#chart .h{fill:#fff;font-weight:700}#chart .l{fill:#8fd6ff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+button,select{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.2)}
+select option{color:#111}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row label{display:flex;gap:8px;align-items:center;min-height:44px;color:#dfe3ff}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.key i{font-style:normal;font-weight:700;margin-right:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+#turns tr{cursor:pointer}#turns tr:hover{background:var(--card)}
+#turns .big td:first-child{font-weight:700}
+#turns td:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#turns .soon td:last-child{color:var(--down);font-weight:700}
+.hi::before{content:"▲ ";color:var(--acc)}.lo::before{content:"▼ ";color:var(--mute)}
+.side{font-size:14px;color:var(--mute);margin-bottom:10px}
+.b{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;padding:7px 0}
+.b span:nth-child(2){text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.b div{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.b i{position:absolute;top:0;bottom:0}
+.alt{background:var(--card)}
+.read{max-width:75ch;display:grid;gap:12px}
+#err{display:none;background:#d33440;color:#fff;padding:12px 16px;border-radius:10px;margin-top:16px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <nav class="sib" aria-label="Other pages"><a href="market-briefing.html">Market briefing</a><a href="market-astro-clock.html">Market astro clock</a><a href="trading-numbers.html">Trading numbers</a><span aria-current="page">Bradley siderograph</span><a href="astro-degrees-desk.html">Astro degrees desk</a><a href="./">BTC hour chart</a></nav>
+  <div class="top">
+    <div><h1 id="h1">Reading the planets…</h1><p id="sub" class="sub">Working out each day's planet angles.</p></div>
+    <div><small id="cdl"></small><span id="cd"></span></div>
+  </div>
+  <div id="err"></div>
+  <svg id="chart" role="img" aria-label="Siderograph curve"></svg>
+  <div class="row">
+    <button id="prev" aria-label="Earlier">‹</button><button id="now">Today</button><button id="fwd" aria-label="Later">›</button>
+    <select id="span" aria-label="Range"><option value="92">3 months</option><option value="184">6 months</option><option value="366">1 year</option><option value="731">2 years</option></select>
+    <label for="x">Slow planet weight <select id="x"><option value="3">×3</option><option value="4">×4</option><option value="5">×5</option></select></label>
+    <label><input type="checkbox" id="parts"> Show the two parts</label>
+    <span id="key" class="key" hidden><i style="color:#a9b8ff">Slow planets</i><i style="color:#ffe08a">Fast planets</i></span>
+  </div>
+</div></header>
+<section class="band"><div class="wrap cols">
+  <div><h2>Turning points ahead</h2><p class="side">Bold marks the big turns. Tap one to see it on the curve.</p><table><tbody id="turns"></tbody></table></div>
+  <div><h2 id="mh">What is moving it</h2><p class="side" id="ms"></p><div id="mov"></div></div>
+</div></section>
+<section class="band alt"><div class="wrap"><h2>How to read it</h2><div class="read">
+  <p>Watch the dates where the curve turns, not its height. Followers look for a change in trend within a few days of a big turn, and a high in the curve can land on a market low as easily as a high.</p>
+  <p>Donald Bradley published the method in 1948 for the stock market. Every pair of planets from the Sun to Pluto adds or subtracts up to 10 points as it nears a major angle. The slow pairs, plus how far north or south Venus and Mars sit, are multiplied by 3, 4 or 5, his suggested range. A higher weight favors the long trend.</p>
+  <p>It is astrology, not a tested trading signal, and it knows nothing about price. Bradley himself wrote that it is not a prediction of what the market will do.</p>
+</div></div></section>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),A=window.Astronomy,D=864e5,PAD=123,R=Math.PI/180;
+const PL=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+// Bradley's "Valency of conjunctions" (Figure 7), each planet against the ones after it.
+const CONJ=['++-+-+--','+-+-++-','-+-+++','-----','--+-','---','--','-'];
+const ASP=[[0,'conjunct'],[60,'sextile'],[90,'square'],[120,'trine'],[180,'opposite']];
+let cfg={span:366,x:4,parts:false};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('siderograph.cfg')||'{}'))}catch(e){}
+if(![92,184,366,731].includes(cfg.span))cfg.span=366;if(![3,4,5].includes(cfg.x))cfg.x=4;
+const save=()=>{try{localStorage.setItem('siderograph.cfg',JSON.stringify(cfg))}catch(e){}};
+// Calendar days are held as day numbers; positions are for noon UTC of that date.
+const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/D),today=()=>dayNo(new Date());
+const fmt=(n,o)=>new Date(n*D+D/2).toLocaleDateString('en-US',Object.assign({timeZone:'UTC'},o));
+const local=n=>{const u=new Date(n*D);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()).getTime()};
+const cache=new Map();
+function day(n){
+  let r=cache.get(n);if(r)return r;
+  const t=new Date(n*D+D/2),L=[],eps=(23.43929-.0130042*(n-10957.5)/36525)*R;let decl=0;
+  for(const p of PL){let e=p==='Sun'?A.SunPosition(t):A.Ecliptic(A.GeoVector(p,t,true));L.push(e.elon);
+    if(p==='Venus'||p==='Mars')decl+=Math.asin(Math.sin(e.elat*R)*Math.cos(eps)+Math.cos(e.elat*R)*Math.sin(eps)*Math.sin(e.elon*R))/R/2}
+  const T=[];
+  for(let i=0;i<8;i++)for(let j=i+1;j<9;j++){let d=Math.abs(L[i]-L[j]);if(d>180)d=360-d;
+    ASP.forEach(([a,w],k)=>{const o=Math.abs(d-a);if(o>=15)return;const v=5*(1+Math.cos(Math.PI*o/15)),plus=k===0?CONJ[i][j-i-1]==='+':k===1||k===3;T.push({n:PL[i]+' '+w+' '+PL[j],v:plus?v:-v,slow:i>3})})}
+  r={T,decl,slow:decl+T.filter(x=>x.slow).reduce((s,x)=>s+x.v,0),fast:T.filter(x=>!x.slow).reduce((s,x)=>s+x.v,0)};
+  cache.set(n,r);return r;
+}
+const P=n=>{const d=day(n);return cfg.x*d.slow+d.fast};
+function findTurns(a,b){
+  const p=[],lo=a-PAD;for(let n=lo;n<=b+PAD;n++)p.push(P(n));
+  const e=[];
+  for(let i=2;i<p.length-2;i++){const w=p.slice(i-2,i+3),hi=p[i]===Math.max(...w),l=p[i]===Math.min(...w);if(hi===l||p[i]===p[i-1])continue;
+    const z=e[e.length-1];if(z&&z.hi===hi){if(hi===p[i]>p[z.i])e[e.length-1]={i,hi}}else e.push({i,hi})}
+  for(const t of e){const go=s=>{let m=0;for(let j=t.i+s;j>=0&&j<p.length&&Math.abs(j-t.i)<=120;j+=s){const d=t.hi?p[t.i]-p[j]:p[j]-p[t.i];if(d<0)break;m=Math.max(m,d)}return m};
+    t.swing=Math.min(go(-1),go(1));t.big=t.swing>=36;t.n=lo+t.i;t.v=p[t.i]}
+  return e;
+}
+let start,pick=null,turns=[],ahead=[],shownDay=today();
+const end=()=>start+cfg.span-1,home=()=>today()-Math.floor(cfg.span/6);
+function cdText(ms){if(ms<=0)return 'Today';const s=Math.floor(ms/1000),q=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);return (d?d+'d ':'')+q(Math.floor(s%86400/3600))+'h '+q(Math.floor(s%3600/60))+'m '+q(s%60)+'s'}
+const rel=n=>{const k=n-today();return k===0?'today':k===1?'tomorrow':k===-1?'yesterday':k>0?'in '+k+' days':-k+' days ago'};
+
+function draw(){
+  const sv=$('chart'),W=sv.clientWidth,H=sv.clientHeight;if(!W||start==null)return;
+  const l=38,r=8,t=26,b=26,N=cfg.span,xs=[...Array(N).keys()],v=xs.map(i=>P(start+i)),sl=xs.map(i=>cfg.x*day(start+i).slow),fa=xs.map(i=>day(start+i).fast);
+  const all=cfg.parts?v.concat(sl,fa):v,lo=Math.min(0,...all)-10,hi=Math.max(0,...all)+10,X=i=>l+(W-l-r)*i/(N-1),Y=p=>t+(H-t-b)*(hi-p)/(hi-lo);
+  const line=a=>'M'+a.map((p,i)=>X(i).toFixed(1)+' '+Y(p).toFixed(1)).join('L');
+  let s='<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".4"/><stop offset="1" stop-color="#ff7a3d" stop-opacity=".03"/></linearGradient></defs>';
+  const step=[10,20,25,50,100,200].find(q=>(hi-lo)/q<=7)||400;
+  for(let g=Math.ceil(lo/step)*step;g<=hi;g+=step)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,'+(g===0?.5:.14)+')"/><text x="'+(l-8)+'" y="'+(Y(g)+5)+'" text-anchor="end">'+g+'</text>';
+  const mw=(W-l-r)/(N/30.4),ev=Math.max(1,Math.ceil(40/mw)),evm=ev>4?6:ev>3?4:ev;
+  for(const i of xs){const d=new Date((start+i)*D);if(d.getUTCDate()!==1)continue;const m=d.getUTCMonth();s+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+t+'" y2="'+(H-b)+'" stroke="rgba(255,255,255,.12)"/>';
+    if(m%evm===0&&X(i)<W-34)s+='<text x="'+(X(i)+3)+'" y="'+(H-7)+'">'+(m===0?d.getUTCFullYear():fmt(start+i,{month:'short'}))+'</text>'}
+  if(cfg.parts)s+='<path d="'+line(sl)+'" fill="none" stroke="#a9b8ff" stroke-width="1.6"/><path d="'+line(fa)+'" fill="none" stroke="#ffe08a" stroke-width="1.6"/>';
+  s+='<path d="'+line(v)+'L'+X(N-1)+' '+(H-b)+'L'+X(0)+' '+(H-b)+'Z" fill="url(#gf)"/><path d="'+line(v)+'" fill="none" stroke="#ff7a3d" stroke-width="3" stroke-linejoin="round"/>';
+  const ti=today()-start;if(ti>=0&&ti<N)s+='<line x1="'+X(ti)+'" x2="'+X(ti)+'" y1="'+t+'" y2="'+(H-b)+'" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/><text class="h" x="'+Math.max(l+20,Math.min(W-24,X(ti)))+'" y="14" text-anchor="middle">Today</text>';
+  const box=[];
+  for(const q of turns.filter(q=>q.n>=start&&q.n<=end()).sort((a,b)=>b.swing-a.swing)){const x=X(q.n-start),y=Y(q.v);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(q.big?5:2.5)+'" fill="'+(q.hi?'#fff':'#8fd6ff')+'"/>';if(!q.big)continue;
+    const c=Math.max(l+22,Math.min(W-26,x)),k=y+(q.hi?-12:22);if(k<22&&Math.abs(c-X(ti))<50||box.some(z=>Math.abs(z[0]-c)<54&&Math.abs(z[1]-k)<17))continue;box.push([c,k]);
+    s+='<text class="'+(q.hi?'h':'l')+'" x="'+c+'" y="'+k+'" text-anchor="middle">'+fmt(q.n,{month:'short',day:'numeric'})+'</text>'}
+  if(pick!=null&&pick>=start&&pick<=end()){const i=pick-start;s+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+t+'" y2="'+(H-b)+'" stroke="#ff7a3d" stroke-width="1.5"/><circle cx="'+X(i)+'" cy="'+Y(v[i])+'" r="8" fill="none" stroke="#fff" stroke-width="2"/>'}
+  sv.innerHTML=s;sv.setAttribute('aria-label','Siderograph curve. Big turns: '+turns.filter(q=>q.big&&q.n>=start&&q.n<=end()).map(q=>fmt(q.n,{month:'long',day:'numeric',year:'numeric'})+(q.hi?' high':' low')).join(', '));
+}
+function detail(){
+  const n=pick??today(),d=day(n),v=P(n),up=P(n+1)>v;
+  $('mh').textContent='What is moving it';
+  $('ms').textContent=(pick==null?'Today':fmt(n,{weekday:'short',month:'short',day:'numeric',year:'numeric'}))+': the curve is at '+Math.round(v)+' and '+(up?'rising':'falling')+'.';
+  const rows=d.T.map(q=>[q.n,q.v*(q.slow?cfg.x:1)]).concat([['Venus and Mars declination',d.decl*cfg.x]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,9);
+  $('mov').innerHTML=rows.map(([a,q])=>{const w=Math.min(50,Math.abs(q)/70*50);return '<div class="b"><span>'+a+'</span><span>'+(q>0?'+':'−')+Math.abs(Math.round(q))+'</span><div><i style="width:'+w+'%;left:'+(q<0?50-w:50)+'%;background:var(--'+(q<0?'down':'up')+')"></i></div></div>'}).join('');
+}
+function tick(){
+  if(today()!==shownDay){shownDay=today();if(pick==null)start=home();render();return}
+  const n=ahead.find(q=>q.big);if(!n){$('cd').textContent='';$('cdl').textContent='';return}
+  const ms=local(n.n)-Date.now();$('cdl').textContent='Countdown to that date';$('cd').textContent=cdText(ms);$('cd').classList.toggle('soon',ms<=D);
+}
+function render(){
+  turns=findTurns(start,end());ahead=findTurns(today(),today()+366).filter(q=>q.n>=today()&&q.n<=today()+366);
+  const n=ahead.find(q=>q.big);
+  $('h1').textContent=n?'Next big turn: '+fmt(n.n,{month:'long',day:'numeric'}):'No big turn in the next year';
+  $('sub').textContent=n?'A '+(n.hi?'high':'low')+' in the curve on '+fmt(n.n,{weekday:'long'})+', '+rel(n.n)+'. The curve is '+(P(today()+1)>P(today())?'rising':'falling')+' today.':'';
+  $('turns').innerHTML=ahead.slice(0,12).map(q=>'<tr tabindex="0" data-n="'+q.n+'" class="'+(q.big?'big ':'')+(local(q.n)-Date.now()<=D?'soon':'')+'"><td class="'+(q.hi?'hi':'lo')+'">'+fmt(q.n,{weekday:'short',month:'short',day:'numeric'})+(q.hi?' high':' low')+'</td><td>'+rel(q.n)+'</td></tr>').join('');
+  $('key').hidden=!cfg.parts;draw();detail();tick();
+}
+const MIN=dayNo(new Date(1900,2,1)),MAX=dayNo(new Date(2100,0,1));
+function go(n){start=Math.max(MIN,Math.min(MAX,n));render()}
+function show(n){pick=n;if(n<start||n>end())go(n-Math.floor(cfg.span/2));else{draw();detail()}}
+$('span').value=cfg.span;$('x').value=cfg.x;$('parts').checked=!!cfg.parts;
+$('prev').addEventListener('click',()=>go(start-Math.floor(cfg.span/2)));
+$('fwd').addEventListener('click',()=>go(start+Math.floor(cfg.span/2)));
+$('now').addEventListener('click',()=>{pick=null;go(home())});
+$('span').addEventListener('change',e=>{cfg.span=+e.target.value;save();go(pick!=null?pick-Math.floor(cfg.span/2):home())});
+$('x').addEventListener('change',e=>{cfg.x=+e.target.value;save();render()});
+$('parts').addEventListener('change',e=>{cfg.parts=e.target.checked;save();$('key').hidden=!cfg.parts;draw()});
+const at=e=>{const q=$('chart').getBoundingClientRect(),f=(e.clientX-q.left-38)/(q.width-46);show(start+Math.round(Math.max(0,Math.min(1,f))*(cfg.span-1)))};
+$('chart').addEventListener('pointerdown',e=>{$('chart').setPointerCapture(e.pointerId);at(e)});
+$('chart').addEventListener('pointermove',e=>{if(e.buttons)at(e)});
+const row=e=>{const q=e.target.closest('tr[data-n]');if(q){show(+q.dataset.n);$('chart').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('turns').addEventListener('click',row);$('turns').addEventListener('keydown',e=>{if(e.key==='Enter')row(e)});
+addEventListener('claude:export',e=>e.detail.setRows('#turns',ahead.map(q=>({Date:fmt(q.n,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),Turn:q.hi?'high':'low',Size:q.big?'big':'small'}))));
+const fail=m=>{$('err').style.display='block';$('err').textContent=m;$('h1').textContent='Curve unavailable';$('sub').textContent=''};
+if(!A)fail('The astronomy library did not load. Check your connection and reload.');
+else setTimeout(()=>{try{go(home());const ro=new ResizeObserver(draw);ro.observe($('chart'));setInterval(tick,1000)}catch(e){fail('Something went wrong working out the curve: '+e.message)}},30);
+}
+</script>
+</body>
+</html>

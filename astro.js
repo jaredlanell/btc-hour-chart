@@ -153,3 +153,12 @@ function skyDay(ymd){
   for(const h of hrs)h.ev=ev.filter(e=>e.t>=h.s&&e.t<h.e).map(e=>({...e,w:e.w+(e.b.includes(h.r)?5:0)})).sort((a,b)=>b.w-a.w||a.t-b.t);
   return dayCache[key]=hrs;
 }
+
+/* Sunrise and sunset for one Chicago day, each with a start and an end. Civil twilight: the Sun 6 degrees below the horizon. */
+const sunCache={};
+function sunDay(ymd){
+  const k=ymdStr(ymd);if(sunCache[k])return sunCache[k];
+  const d=new Date(zoned(...ymd,0,0,CT)),ms=x=>x.date.getTime();
+  return sunCache[k]=[{k:'rise',a:'First light',b:'Sunrise',s:ms(A.SearchAltitude('Sun',OBS,+1,d,1,-6)),e:ms(A.SearchRiseSet('Sun',OBS,+1,d,1))},
+    {k:'set',a:'Sunset',b:'Last light',s:ms(A.SearchRiseSet('Sun',OBS,-1,d,1)),e:ms(A.SearchAltitude('Sun',OBS,-1,d,1,-6))}];
+}

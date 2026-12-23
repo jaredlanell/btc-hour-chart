@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market astro clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&family=Noto+Sans+Symbols:wght@500&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0e9470,#35d1a0);--down:light-dark(#d33440,#ff6b73);--vol:light-dark(#8a45e6,#b98bff);--neu:light-dark(#6d7395,#9aa2c8);--acc:#ff7a3d;--sym:"Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.g{font-family:var(--sym);font-style:normal}
+.hero{background:var(--band);color:#fff}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.sib{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 20px;font-size:14px;color:#c9d0ff;font-weight:600}.sib a{color:inherit;text-underline-offset:3px}
+.sub{font-size:18px;margin:14px 0 0;color:#dfe3ff;max-width:60ch}
+.next{margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.1);font-size:17px}
+.next:empty{display:none}
+.next b{color:var(--acc)}
+.ctl{margin-top:22px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button,select,input[type=date],input[type=number]{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;padding:0 12px}
+select option{color:#111}
+button{cursor:pointer;font-weight:600}
+button:hover{background:rgba(255,255,255,.2)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero label{display:flex;gap:8px;align-items:center;color:#c9d0ff}
+input[type=date]{color-scheme:dark}
+details{color:#c9d0ff}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+details .row input{width:130px}
+.wheel-box{margin:0;display:grid;gap:10px;justify-items:center}
+#wheel{width:100%;max-width:460px;height:auto;display:block}
+#wheel .seg0{fill:rgba(255,255,255,.1)}#wheel .seg1{fill:rgba(255,255,255,.04)}
+#wheel text{font-family:var(--sym);fill:#fff;text-anchor:middle;dominant-baseline:central}
+#wheel .sg{font-size:17px;fill:#c9d0ff}
+#wheel .pl{font-size:21px}
+#wheel .rx{font:700 10px Figtree,sans-serif;fill:#ffb08a}
+#wheel .ct{font:600 18px Figtree,sans-serif}
+#wheel .cs{font:13px Figtree,sans-serif;fill:#c9d0ff}
+.scrub{width:100%;max-width:460px;display:grid;gap:4px;color:#c9d0ff;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+#minfo{margin:0;text-align:center;color:#dfe3ff;max-width:460px}
+/* timeline */
+.tl{position:relative;margin-top:8px;user-select:none;cursor:pointer}
+.lane{position:relative;height:34px;border-radius:6px;background:var(--card);margin-bottom:6px;overflow:hidden}
+.lane.ev{height:64px;overflow:visible;background:transparent;border-top:1px solid var(--line)}
+.lane>div{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;white-space:nowrap}
+.hr-up{background:color-mix(in srgb,var(--up) 30%,transparent)}
+.hr-down{background:color-mix(in srgb,var(--down) 28%,transparent)}
+.hr-vol{background:color-mix(in srgb,var(--vol) 28%,transparent)}
+.hr-neu{background:color-mix(in srgb,var(--neu) 14%,transparent)}
+.lane>div+div{border-left:1px solid var(--bg)}
+.void{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--neu) 40%,transparent) 0 6px,transparent 6px 12px);font-weight:600}
+.tick{position:absolute;top:0;width:2px;height:12px;transform:translateX(-1px)}
+.tick.l1{height:32px}
+.tick span{font-style:normal;position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-family:var(--sym);font-size:14px;white-space:nowrap}
+.sess{position:absolute;top:-24px;bottom:26px;border-left:2px solid var(--acc);border-right:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);pointer-events:none}
+.sess span{position:absolute;top:2px;left:6px;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.now{position:absolute;top:-24px;bottom:26px;width:2px;background:var(--ink);pointer-events:none}
+.mom{position:absolute;top:-24px;bottom:26px;width:0;border-left:2px dashed var(--acc);pointer-events:none}
+.axis{position:relative;height:20px;font-size:13px;color:var(--mute)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}
+.tlbox{padding-top:26px}
+.side{font-size:13px;color:var(--mute);margin:0 0 4px}
+/* list */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.bar h2{margin:0}
+.opts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px}
+.btn:hover{background:var(--line)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#list tbody tr{cursor:pointer}
+#list tbody tr:hover{background:var(--card)}
+#list tr.in td:first-child{color:var(--acc);font-weight:700}
+#list tr.out{opacity:.62}
+#list tr.past{opacity:.45}
+#list tr.upnext{opacity:1}
+#list tr.upnext td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#list tr.upnext .tm::after{content:'Next';display:inline-block;margin-left:8px;padding:0 8px;border-radius:99px;background:var(--acc);color:#121640;font-size:13px;font-weight:700}
+#list tbody tr.here,#list tbody tr.here:hover{background:var(--acc)}
+#list tr.here td{padding:10px 12px;border:0;color:#121640;font-weight:600}
+#list tr.here td::before{content:none}
+#list tr.here b{font-weight:700;white-space:nowrap}
+.tm{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.ev b{display:block}
+.ev .g{font-size:18px;margin-right:6px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;margin-right:6px;color:#fff;white-space:nowrap}
+.p-up{background:var(--up)}.p-down{background:var(--down)}.p-vol{background:var(--vol)}.p-neu{background:var(--neu)}
+.dots{letter-spacing:2px;color:var(--acc);white-space:nowrap}
+.dots i{color:var(--line);font-style:normal}
+.empty{color:var(--mute);padding:20px 0}
+.alt{background:var(--card)}
+/* hours grid */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.hc{border-radius:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--ink);font-weight:400;min-height:0;display:block}
+.hc:hover{background:var(--bg);border-color:var(--neu)}
+.hc.in{border-color:var(--acc)}
+.hc.cur{outline:3px solid var(--acc)}
+.hc small{display:block;color:var(--mute);font-size:13px}
+.hc b{font-size:17px}
+.hc b .g{font-size:20px;margin-right:4px}
+.hc.t-up b{color:var(--up)}.hc.t-down b{color:var(--down)}.hc.t-vol b{color:var(--vol)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.pos td{padding:8px 10px}
+.pos .g{font-size:18px;margin-right:8px}
+.rx{color:var(--acc);font-weight:700}
+.orbs{list-style:none;margin:0;padding:0}
+.orbs li{padding:10px 0;border-bottom:1px solid var(--line)}
+.orbs .g{font-size:18px}
+/* playbook */
+.pbh{margin-top:40px}
+.now-play{border:2px solid var(--acc);border-radius:12px;padding:14px 18px;background:var(--card);margin-bottom:16px;max-width:80ch}
+.now-play p{margin:4px 0}
+.now-play .pk{font-family:Fraunces,Georgia,serif;font-size:22px;margin-bottom:8px}
+.now-play ul{margin:10px 0 0;padding-left:20px;color:var(--mute)}
+#play tr.cur td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#play td b{white-space:nowrap}
+#play td b .g{font-size:18px}
+#play .t-up{color:var(--up)}#play .t-down{color:var(--down)}#play .t-vol{color:var(--vol)}
+.hc .do{color:var(--ink);margin-top:4px}
+.mplay{margin:0;text-align:center;color:#fff;font-weight:600;max-width:460px}
+.mplay:empty{display:none}
+/* big dates */
+#dates tbody tr{cursor:pointer}
+#dates tbody tr:hover{background:var(--card)}
+#dates button{all:unset;cursor:pointer;font-weight:700}
+#dates button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#dates .soon{color:var(--down)}
+/* week */
+.wk{display:grid;gap:8px}
+.wd{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--ink);font-weight:400}
+.wd:hover{background:var(--bg);border-color:var(--neu)}
+.wd.sel{border-color:var(--acc)}
+.wd .dn{font-weight:700}
+.wd .dn small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--card);white-space:nowrap}
+.chip .g{font-size:16px}
+.chip.c-up{box-shadow:inset 0 0 0 2px var(--up)}.chip.c-down{box-shadow:inset 0 0 0 2px var(--down)}.chip.c-vol{box-shadow:inset 0 0 0 2px var(--vol)}
+.chip.big{background:var(--acc);color:#fff}
+@media(max-width:500px){.wd{grid-template-columns:minmax(0,1fr)}}
+footer{color:var(--mute);font-size:15px}
+footer p{max-width:75ch}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+#err{background:var(--down);color:#fff;padding:12px 16px;border-radius:10px;display:none}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap"><nav class="sib" aria-label="Other pages"><a href="market-briefing.html">Market briefing</a><span aria-current="page">Market astro clock</span><a href="trading-numbers.html">Trading numbers</a><a href="bradley-siderograph.html">Bradley siderograph</a><a href="astro-degrees-desk.html">Astro degrees desk</a><a href="./">BTC hour chart</a></nav></div>
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="h1">Reading the sky…</h1>
+      <p id="sub" class="sub">Loading the ephemeris.</p>
+      <div id="next" class="next"></div>
+      <div class="ctl">
+        <div class="row">
+          <button id="prev" aria-label="Previous day">‹</button>
+          <input type="date" id="date" aria-label="Date">
+          <button id="fwd" aria-label="Next day">›</button>
+          <button id="today">Today</button>
+        </div>
+        <div class="row">
+          <label for="market">Market</label>
+          <select id="market">
+            <option value="nyse">NYSE / Nasdaq</option>
+            <option value="lse">London (LSE)</option>
+            <option value="tse">Tokyo (TSE)</option>
+            <option value="crypto">Crypto (24/7)</option>
+          </select>
+          <label for="tz">Times in</label>
+          <select id="tz"></select>
+        </div>
+        <details>
+          <summary>Location for planetary hours</summary>
+          <div class="row">
+            <label for="lat">Lat</label><input type="number" id="lat" step="0.0001" min="-66" max="66">
+            <label for="lon">Lon</label><input type="number" id="lon" step="0.0001" min="-180" max="180">
+          </div>
+        </details>
+      </div>
+    </div>
+    <figure class="wheel-box">
+      <svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Zodiac wheel showing planet positions at the chosen moment"></svg>
+      <label class="scrub" for="scrub"><span id="mtime">Moment</span><input type="range" id="scrub" min="0" max="1439" step="1" value="720"></label>
+      <p id="minfo"></p>
+      <p id="mplay" class="mplay"></p>
+    </figure>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div id="err"></div>
+    <h2>The day at a glance</h2>
+    <p class="side">Top lane: planetary hours. Middle: the Moon's sign and void-of-course stretch. Bottom: exact aspects and events. Tap anywhere to move the wheel.</p>
+    <div class="tlbox"><div id="tl" class="tl"></div></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="bar">
+      <h2 id="lh">Timestamps to watch</h2>
+      <div class="opts">
+        <label><input type="checkbox" id="only"> Market hours only</label>
+        <button class="btn" id="copy">Copy list</button>
+      </div>
+    </div>
+    <table id="list" class="stack">
+      <thead><tr><th>Time</th><th>Event</th><th>Traditional read</th><th>Weight</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Planetary hours</h2>
+    <p class="side">Unequal hours from sunrise and sunset at the chosen location, in the Chaldean order. Orange border: inside market hours.</p>
+    <div id="hours" class="hgrid"></div>
+    <h2 class="pbh">Hour playbook</h2>
+    <p class="side">What a trader does in each planetary hour. The box follows the wheel's moment and adds that moment's adjustments; the highlighted row is the hour ruling it.</p>
+    <div id="nowplay" class="now-play"></div>
+    <table id="play" class="stack"><thead><tr><th>Hour</th><th>Price action</th><th>Do</th><th>Avoid</th><th>Best setup</th></tr></thead><tbody></tbody></table>
+    <p class="note">Trend context first: in a downtrend a Jupiter hour often brings a bounce to sell, and in an uptrend a Saturn hour often brings a dip to buy. Use the hour to time and size trades your chart already supports, never as the reason for one.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap cols">
+    <div>
+      <h2 id="skyh">Sky at this moment</h2>
+      <table class="pos"><thead><tr><th>Planet</th><th>Position</th><th>Motion</th></tr></thead><tbody id="pos"></tbody></table>
+    </div>
+    <div>
+      <h2>Aspects in orb</h2>
+      <p class="side">Slow planet pairs within 2° at this moment: the background tone of the week.</p>
+      <ul id="orbs" class="orbs"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Big dates ahead</h2>
+    <p class="side">Each one also shows in the timestamps on its own day. Tap a date to open that day. Countdowns turn red in the last 24 hours.</p>
+    <table id="dates" class="stack"><thead><tr><th>Date</th><th>Event</th><th>Why it matters</th><th>Countdown</th></tr></thead><tbody></tbody></table>
+    <p class="note">Checked December 22, 2026: <a href="https://www.bls.gov/schedule/news_release/cpi.htm">inflation report calendar</a>, <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">Fed calendar</a> (its dates are tentative), <a href="https://www.sec.gov/Archives/edgar/data/1050446/000095017025094137/mstr-20250707.htm">Strategy filing</a>, <a href="bradley-siderograph.html">Bradley siderograph</a>.</p>
+    <h2 class="pbh">The week ahead</h2>
+    <p class="side">The heaviest timestamps inside market hours for each day. Tap a day to open it.</p>
+    <div id="week" class="wk"></div>
+  </div>
+</section>
+
+<footer class="band alt">
+  <div class="wrap">
+    <p>Positions come from the open-source Astronomy Engine (geocentric, true ecliptic of date), so the times of aspects, sign changes, phases and stations are astronomically real to the minute. Void of course uses the modern rule: from the Moon's last major aspect to any planet Sun through Pluto until it changes sign. Market sessions ignore holidays and Tokyo's lunch break.</p>
+    <p>The bullish and bearish readings are traditional financial-astrology lore, not tested trading signals. Use them as a watch list, not a reason to trade.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const A=window.Astronomy;
+const H=36e5,D=864e5,VS='\uFE0E';
+const PL=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+const GL={Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆',Pluto:'♇'};
+const g=p=>GL[p]+VS;
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SG=[...'♈♉♊♋♌♍♎♏♐♑♒♓'];
+const SMOOD=['impulsive, fast starts','steady, value buying','chatty, two-way chop','defensive and emotional','confident, risk-on','picky, sector rotation','balancing, indecisive','intense, hidden flows','optimistic, prone to overreach','sober, blue-chip leadership','tech-led, sudden shifts','dreamy, drifting'];
+const ASP=[{n:'conjunct',a:0,s:'☌',k:'c'},{n:'sextile',a:60,s:'⚹',k:'s'},{n:'square',a:90,s:'□',k:'h'},{n:'trine',a:120,s:'△',k:'s'},{n:'opposite',a:180,s:'☍',k:'h'}];
+const ROLE={Sun:'trend and leadership',Moon:'crowd mood',Mercury:'headlines, data and volume',Venus:'buying appetite and money flow',Mars:'aggression and sharp moves',Jupiter:'optimism and expansion',Saturn:'fear, contraction and support tests',Uranus:'sudden reversals and gaps',Neptune:'confusion and fakeouts',Pluto:'big-money, forced moves'};
+const WT={Sun:2,Mercury:1,Venus:2,Mars:2,Jupiter:3,Saturn:3,Uranus:3,Neptune:1,Pluto:2};
+const TONE={up:'Bullish lean',down:'Bearish lean',vol:'Volatile',neu:'Neutral'};
+const HR={Jupiter:['up','Strongest bullish hour: buyers step in'],Venus:['up','Money flows in, mild bullish'],Sun:['neu','Leaders lead, trend follow-through'],Mercury:['neu','News and chop, quick trades'],Moon:['neu','Sentiment swings, retail flow'],Saturn:['down','Heavy hour: sellers, support tests'],Mars:['vol','Sharp moves and stop runs']};
+const PLAY={
+Jupiter:{act:'Buyers step in, dips get bought, trends extend',do:'Enter longs at support, add to winners, let profits run',avoid:'Shorting strength, taking profit too early',setup:'Pullback buys in an uptrend, breakout continuation'},
+Venus:{act:'Smooth, steady inflows with little drama',do:'Scale in slowly, accumulate spot, rebalance',avoid:'Chasing, big leverage on gentle moves',setup:'Range-low buys, spot accumulation'},
+Sun:{act:'The main trend shows itself and leaders lead',do:'Trade with the trend of the day and read its direction',avoid:'Fading the trend or the leaders',setup:'Trend continuation, relative-strength names'},
+Mercury:{act:'News spikes, fast two-way moves, high volume',do:'Scalp quickly, size small, keep stops tight, read headlines',avoid:'Holding through news, trusting the first spike',setup:'Range scalps, fading overreactions'},
+Moon:{act:'Sentiment swings and crowd-driven moves',do:'Watch sentiment, fade crowd extremes, stay nimble',avoid:'Trading on emotion or FOMO',setup:'Mean reversion to VWAP or the moving averages'},
+Saturn:{act:'Heavy selling, supports tested, rallies fade',do:'Tighten stops, take profit on longs, short failed rallies or sit out',avoid:'Catching falling knives, adding to losers',setup:'Shorts at resistance, breakdown retests'},
+Mars:{act:'Sharp moves, stop runs, liquidation wicks',do:'Use wider stops or smaller size, then trade the reclaim after the wick',avoid:'Market orders, high leverage, revenge trading',setup:'Liquidation-wick reclaims, momentum bursts'}};
+const PO=['Jupiter','Venus','Sun','Mercury','Moon','Saturn','Mars'];
+const CH=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
+const DAYR=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+const PHASE=[['New Moon','neu','Turning point: new trends tend to start near here',4],['First quarter Moon','vol','The new move gets tested',3],['Full Moon','vol','Climax and reversal risk',4],['Last quarter Moon','down','Clean-up and profit-taking',3]];
+/* Big dates. t: exact time in UTC; without t the event lasts all day. */
+const DATES=[
+{d:[2027,9,15],title:'Strategy debt test',tone:'vol',w:4,read:'Holders of its 2028 notes, originally $1.01 billion, can demand their money back. Strategy is a major Bitcoin holder'},
+{d:[2027,11,10],t:Date.UTC(2027,10,10,13,30),title:'Inflation report (October CPI)',tone:'vol',w:5,read:'A surprise in either direction can move stocks and Bitcoin within minutes'},
+{d:[2027,11,12],title:'Siderograph low',tone:'neu',w:3,read:'The Bradley curve turns up. Watch for a change in trend within a few days, in either direction'},
+{d:[2027,11,17],t:Date.UTC(2027,10,17,19,0),title:'Fed decision',tone:'vol',w:5,read:'Last Fed meeting of 2027 (November 16\u201317), with new projections'}];
+const when=e=>e.day?'All day':fmt(e.t);
+const MK={nyse:{n:'NYSE / Nasdaq',tz:'America/New_York',o:[9,30],c:[16,0],lat:40.7069,lon:-74.0113},lse:{n:'LSE',tz:'Europe/London',o:[8,0],c:[16,30],lat:51.5155,lon:-0.0922},tse:{n:'TSE',tz:'Asia/Tokyo',o:[9,0],c:[15,30],lat:35.6828,lon:139.7764},crypto:{n:'crypto',tz:'UTC',o:null,lat:40.7069,lon:-74.0113}};
+const LOCAL=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+
+/* ---------- time zone helpers ---------- */
+const pf={};
+function parts(ms,tz){const f=pf[tz]||(pf[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short'}));const o={};for(const p of f.formatToParts(new Date(ms)))o[p.type]=p.value;return o}
+function offset(ms,tz){const o=parts(ms,tz);return Date.UTC(+o.year,o.month-1,+o.day,+o.hour%24,+o.minute,+o.second)-Math.floor(ms/1000)*1000}
+function zoned(y,m,d,h,mi,tz){const gu=Date.UTC(y,m-1,d,h,mi);let t=gu-offset(gu,tz);return gu-offset(t,tz)}
+function ymdOf(ms,tz){const o=parts(ms,tz);return [+o.year,+o.month,+o.day]}
+function addDays([y,m,d],n){const t=new Date(Date.UTC(y,m-1,d+n));return [t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]}
+const ymdStr=a=>a[0]+'-'+String(a[1]).padStart(2,'0')+'-'+String(a[2]).padStart(2,'0');
+const tzName=()=>cfg.tz==='local'?LOCAL:cfg.tz;
+function fmt(ms){return new Date(ms).toLocaleTimeString('en-US',{timeZone:tzName(),hour:'numeric',minute:'2-digit'}).replace(' AM',' am').replace(' PM',' pm')}
+function fmtH(ms){return new Date(ms).toLocaleTimeString('en-US',{timeZone:tzName(),hour:'numeric'}).replace(' AM','a').replace(' PM','p')}
+function fmtDay(a,o){return new Date(Date.UTC(a[0],a[1]-1,a[2],12)).toLocaleDateString('en-US',Object.assign({timeZone:'UTC'},o))}
+
+/* ---------- astronomy ---------- */
+const n180=x=>((x+180)%360+360)%360-180;
+const n360=x=>(x%360+360)%360;
+function lon(b,t){const d=new Date(t);if(b==='Moon')return A.EclipticGeoMoon(d).lon;if(b==='Sun')return A.SunPosition(d).elon;return A.Ecliptic(A.GeoVector(b,d,true)).elon}
+const speed=(b,t)=>n180(lon(b,t+6*H)-lon(b,t-6*H));
+function aspects(p,q,t0,t1,step){
+  const out=[],diff=t=>n360(lon(p,t)-lon(q,t));
+  let tp=t0,dp=diff(t0);
+  for(let t=t0+step;t<t1+step;t+=step){
+    const d=diff(t);
+    for(const as of ASP)for(const ang of (as.a%180?[as.a,360-as.a]:[as.a])){
+      const g0=n180(dp-ang),g1=n180(d-ang);
+      if(Math.abs(g0)<25&&Math.abs(g1)<25&&g0<0!==g1<0){
+        let a=tp,b=t,ga=g0;
+        for(let i=0;i<22;i++){const m=(a+b)/2,gm=n180(diff(m)-ang);if(gm<0===ga<0){a=m;ga=gm}else b=m}
+        out.push({t:(a+b)/2,p,q,as});
+      }
+    }
+    tp=t;dp=d;
+  }
+  return out.filter(e=>e.t>=t0&&e.t<t1);
+}
+function ingresses(t0,t1){
+  const out=[],sg=t=>Math.floor(lon('Moon',t)/30)%12;
+  let tp=t0,sp=sg(t0);
+  for(let t=t0+2*H;t<=t1;t+=2*H){
+    const s=sg(t);
+    if(s!==sp){let a=tp,b=t;for(let i=0;i<20;i++){const m=(a+b)/2;if(sg(m)===sp)a=m;else b=m}out.push({t:b,sign:s})}
+    tp=t;sp=s;
+  }
+  return out;
+}
+function stations(t0,t1){
+  const out=[];
+  for(const b of PL.slice(2)){
+    let tp=t0,vp=speed(b,t0);
+    for(let t=t0+12*H;t<t1+12*H;t+=12*H){
+      const v=speed(b,t);
+      if(vp<0!==v<0){let a=tp,c=t,va=vp;for(let i=0;i<20;i++){const m=(a+c)/2,vm=speed(b,m);if(vm<0===va<0){a=m;va=vm}else c=m}const ts=(a+c)/2;if(ts>=t0&&ts<t1)out.push({t:ts,b,rx:v<0})}
+      tp=t;vp=v;
+    }
+  }
+  return out;
+}
+function phases(t0,t1){const out=[];let q=A.SearchMoonQuarter(new Date(t0));while(q&&q.time.date.getTime()<t1){out.push({t:q.time.date.getTime(),q:q.quarter});q=A.NextMoonQuarter(q)}return out}
+function compute(t0,t1){
+  const w0=t0-3*D,w1=t1+3*D;
+  const ing=ingresses(w0,w1);
+  let masp=[];for(const q of PL.slice(2).concat('Sun'))masp=masp.concat(aspects('Moon',q,w0,w1,2*H));
+  masp.sort((a,b)=>a.t-b.t);
+  const voc=[];
+  for(let i=0;i+1<ing.length;i++){const a=ing[i].t,b=ing[i+1].t,last=masp.filter(x=>x.t>a&&x.t<b).pop();voc.push({s:last?last.t:a,e:b,last,sign:ing[i].sign,to:ing[i+1].sign,a})}
+  const pa=[],PP=PL.filter(p=>p!=='Moon');
+  for(let i=0;i<PP.length;i++)for(let j=i+1;j<PP.length;j++)pa.push(...aspects(PP[i],PP[j],t0,t1,6*H));
+  return {ing,masp,voc,pa,st:stations(t0,t1),ph:phases(t0,t1)};
+}
+function pHours(t0,t1,la,lo){
+  const obs=new A.Observer(la,lo,0),out=[];
+  const r0=A.SearchRiseSet('Sun',obs,+1,new Date(t0-1.6*D),2);
+  if(!r0)return null;
+  let rise=r0.date.getTime(),guard=0;
+  while(rise<t1&&guard++<5){
+    const st=A.SearchRiseSet('Sun',obs,-1,new Date(rise),1.5);if(!st)return null;
+    const nx=A.SearchRiseSet('Sun',obs,+1,st.date,1.5);if(!nx)return null;
+    const s=st.date.getTime(),n=nx.date.getTime();
+    const idx=CH.indexOf(DAYR[new Date(rise+lo/15*H).getUTCDay()]);
+    for(let i=0;i<24;i++){
+      const a=i<12?rise+(s-rise)*i/12:s+(n-s)*(i-12)/12,b=i<12?rise+(s-rise)*(i+1)/12:s+(n-s)*(i-11)/12;
+      if(b>t0&&a<t1)out.push({s:a,e:b,r:CH[(idx+i)%7],day:i<12,dr:CH[idx]});
+    }
+    rise=n;
+  }
+  return out;
+}
+
+/* ---------- readings ---------- */
+function moonRead(q,as){
+  const k=as.k;let t='neu';
+  if(q==='Jupiter'||q==='Venus'||q==='Sun')t=k==='h'?'vol':'up';
+  else if(q==='Saturn')t=k==='s'?'neu':'down';
+  else if(q==='Mars')t=k==='s'?'up':'vol';
+  else if(q==='Uranus'||q==='Pluto')t='vol';
+  else if(q==='Neptune')t=k==='s'?'neu':'down';
+  const how=k==='s'?'flows with':k==='h'?'clashes with':'merges with';
+  return {tone:t,read:'Crowd mood '+how+' '+ROLE[q]+'.'};
+}
+function pairRead(p,q,as){
+  const k=as.k,has=x=>p===x||q===x;let t='neu';
+  if(has('Uranus')||has('Pluto'))t='vol';
+  else if((k!=='h')&&(has('Jupiter')||has('Venus')))t='up';
+  else if(k!=='s'&&(has('Saturn')||has('Mars')||has('Neptune')))t='down';
+  const how=k==='s'?'supports':k==='h'?'clashes with':'fuses with';
+  return {tone:t,read:ROLE[p][0].toUpperCase()+ROLE[p].slice(1)+' '+how+' '+ROLE[q]+'. Exact today: a tone-setter for the week.'};
+}
+
+/* ---------- state ---------- */
+let cfg={market:'nyse',tz:'local',lat:MK.nyse.lat,lon:MK.nyse.lon,only:false};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('astroclock.cfg')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('astroclock.cfg',JSON.stringify(cfg))}catch(e){}};
+let S={};
+
+function session(ymd,ds,de){
+  const m=MK[cfg.market];
+  if(!m.o)return{s:ds,e:de,open:true,all:true};
+  let best=null;
+  for(const k of [-1,0,1]){
+    const a=addDays(ymd,k),wd=new Date(Date.UTC(a[0],a[1]-1,a[2])).getUTCDay();
+    if(wd===0||wd===6)continue;
+    const s=zoned(a[0],a[1],a[2],m.o[0],m.o[1],m.tz),e=zoned(a[0],a[1],a[2],m.c[0],m.c[1],m.tz);
+    const ov=Math.min(e,de)-Math.max(s,ds);
+    if(ov>0&&(!best||ov>best.ov))best={s,e,ov,open:true};
+  }
+  return best||{open:false,s:0,e:0};
+}
+const inS=(t,ss)=>ss.open&&t>=ss.s&&t<ss.e;
+
+function dayEvents(R,ds,de,ss,hrs){
+  const ev=[],inD=t=>t>=ds&&t<de;
+  for(const x of R.masp){
+    if(!inD(x.t)||(x.q==='Sun'&&x.as.k!=='s'))continue;
+    const r=moonRead(x.q,x.as);
+    ev.push({t:x.t,gl:g('Moon')+' '+x.as.s+VS+' '+g(x.q),title:'Moon '+x.as.n+' '+x.q,tone:r.tone,read:r.read,w:Math.min(4,WT[x.q]+(x.as.k==='s'?0:1)),k:'moon',q:x.q});
+  }
+  for(const v of R.voc){
+    if(inD(v.s)&&v.last){
+      const hrsLen=(v.e-v.s)/H;
+      ev.push({t:v.s,gl:g('Moon')+' void',title:'Moon goes void of course',tone:'neu',read:'Last aspect in '+SIGNS[v.sign]+'. Lore: new positions fizzle; expect drift and fakeouts until '+fmt(v.e)+(hrsLen>20?' tomorrow':'')+' ('+hrsLen.toFixed(hrsLen<10?1:0)+' h).',w:3,k:'voc'});
+    }
+  }
+  for(const i of R.ing)if(inD(i.t))ev.push({t:i.t,gl:g('Moon')+' → '+SG[i.sign]+VS,title:'Moon enters '+SIGNS[i.sign],tone:'neu',read:'Void ends. The mood turns '+SMOOD[i.sign]+'.',w:2,k:'ing'});
+  for(const p of R.ph)if(inD(p.t)){const P=PHASE[p.q];ev.push({t:p.t,gl:g('Moon')+' '+['●','◑','○','◐'][p.q]+VS,title:P[0]+' in '+SIGNS[Math.floor(lon('Moon',p.t)/30)%12],tone:P[1],read:P[2]+'.',w:P[3],k:'phase'})}
+  for(const s of R.st)if(inD(s.t))ev.push({t:s.t,gl:g(s.b)+(s.rx?' Rx':' D'),title:s.b+' stations '+(s.rx?'retrograde':'direct'),tone:'vol',read:'A classic turning-point date for '+ROLE[s.b]+'. The exact hour is soft: the planet is barely moving for a day or two.',w:['Mercury','Venus','Mars'].includes(s.b)?5:4,k:'st'});
+  for(const x of R.pa)if(inD(x.t)){const r=pairRead(x.p,x.q,x.as);const outer=['Uranus','Neptune','Pluto'];ev.push({t:x.t,gl:g(x.p)+' '+x.as.s+VS+' '+g(x.q),title:x.p+' '+x.as.n+' '+x.q,tone:r.tone,read:r.read,w:outer.includes(x.p)&&outer.includes(x.q)?3:5,k:'pa'})}
+  if(hrs)for(const h of hrs){
+    if(!inD(h.s)||!inS(h.s,ss)||!['Jupiter','Venus','Saturn','Mars'].includes(h.r))continue;
+    if(ss.all&&!['Jupiter','Saturn'].includes(h.r))continue;
+    ev.push({t:h.s,gl:g(h.r)+' hour',title:h.r+' hour begins',tone:HR[h.r][0],read:HR[h.r][1]+', until '+fmt(h.e)+'.',w:h.r==='Jupiter'||h.r==='Saturn'?2:1,k:'hour'});
+  }
+  const today=ymdStr(ymdOf(ds,tzName()));
+  for(const x of DATES)if(x.t?inD(x.t):ymdStr(x.d)===today)ev.push({t:x.t||ds,day:!x.t,gl:'★'+VS,title:x.title,tone:x.tone,read:x.read+'.',w:x.w,k:'date'});
+  ev.sort((a,b)=>a.t-b.t);
+  for(const e of ev)e.in=inS(e.t,ss);
+  return ev;
+}
+
+/* ---------- main compute ---------- */
+function todayYmd(){return ymdOf(Date.now(),tzName())}
+function load(ymd){
+  const tz=tzName();
+  const ds=zoned(ymd[0],ymd[1],ymd[2],0,0,tz),de=(()=>{const n=addDays(ymd,1);return zoned(n[0],n[1],n[2],0,0,tz)})();
+  const days=[];for(let i=0;i<7;i++){const a=addDays(ymd,i),b=addDays(ymd,i+1);days.push({ymd:a,ds:zoned(a[0],a[1],a[2],0,0,tz),de:zoned(b[0],b[1],b[2],0,0,tz)})}
+  const R=compute(ds,days[6].de);
+  let hrs=null;try{hrs=pHours(ds,de,+cfg.lat,+cfg.lon)}catch(e){hrs=null}
+  const ss=session(ymd,ds,de);
+  const ev=dayEvents(R,ds,de,ss,hrs);
+  for(const d of days){d.ss=session(d.ymd,d.ds,d.de);d.ev=dayEvents(R,d.ds,d.de,d.ss,null)}
+  const isToday=ymdStr(ymd)===ymdStr(todayYmd());
+  S={ymd,ds,de,R,hrs,ss,ev,days,isToday};
+  const sc=$('scrub');sc.max=Math.round((de-ds)/6e4)-1;
+  let m;if(isToday)m=Date.now();else if(ss.open&&!ss.all)m=ss.s+30*6e4;else m=ds+12*H;
+  sc.value=Math.round((m-ds)/6e4);
+  render();
+}
+const mom=()=>S.ds+(+$('scrub').value)*6e4;
+
+/* ---------- render ---------- */
+function moonSignAt(t){return Math.floor(lon('Moon',t)/30)%12}
+function vocAt(t){return S.R.voc.find(v=>t>=v.s&&t<v.e&&v.last)}
+function hourAt(t){return S.hrs&&S.hrs.find(h=>t>=h.s&&t<h.e)}
+function marketName(){return MK[cfg.market].n}
+function renderHead(){
+  const {ymd,ev,ss,ds}=S;
+  $('h1').textContent=fmtDay(ymd,{weekday:'long',month:'long',day:'numeric'});
+  const nin=ev.filter(e=>e.in).length;
+  const bits=[];
+  if(cfg.market==='crypto')bits.push(ev.length+' timestamps to watch');
+  else if(!ss.open)bits.push(marketName()+' is closed today; '+ev.length+' timestamps still on the clock');
+  else bits.push(nin+' timestamps inside '+marketName()+' hours ('+fmt(ss.s)+'–'+fmt(ss.e)+')');
+  const t=ss.open&&!ss.all?ss.s:ds+12*H;
+  bits.push('Moon in '+SIGNS[moonSignAt(t)]);
+  const rx=PL.slice(2).filter(b=>speed(b,t)<0);
+  if(rx.includes('Mercury'))bits.push('Mercury retrograde');
+  $('sub').textContent=bits.join(' · ');
+  renderNext();
+}
+function span(ms){const m=Math.round(ms/6e4);return m<1?'under a minute':m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'}
+/* Marks where the clock is in the timestamp list: past rows fade, the next row is highlighted. */
+function markNow(){
+  const body=$('list').tBodies[0];
+  body.querySelector('.here')?.remove();
+  const rows=[...body.querySelectorAll('tr[data-t]')];
+  for(const r of rows)r.classList.remove('past','upnext');
+  if(!S.isToday||!rows.length)return;
+  const now=Date.now(),evs=visible(),i=evs.findIndex(e=>e.t>now),k=i<0?evs.length:i;
+  rows.forEach((r,j)=>{r.classList.toggle('past',j<k&&!evs[j].day);r.classList.toggle('upnext',j===k)});
+  const bits=[];
+  if(k>0&&!evs[k-1].day)bits.push(evs[k-1].title+' was '+span(now-evs[k-1].t)+' ago');
+  const tom=S.days[1]&&S.days[1].ev.find(e=>!e.day&&(!cfg.only||e.in||e.k==='date'));
+  bits.push(k<evs.length?evs[k].title+' in '+span(evs[k].t-now):'nothing left on this list today'+(tom?'. Tomorrow: '+tom.title+' at '+fmt(tom.t):''));
+  const tr=document.createElement('tr'),td=document.createElement('td');
+  tr.className='here';td.colSpan=4;td.dataset.l='';
+  td.innerHTML='<b>▶\uFE0E You are here, '+fmt(now)+'</b> · '+bits.join(' · ');
+  tr.append(td);body.insertBefore(tr,rows[k]||null);
+}
+function renderNext(){
+  const el=$('next');
+  if(!S.isToday){el.textContent='';return}
+  const now=Date.now(),up=S.ev.filter(e=>e.t>now),n=up.find(e=>e.in)||up[0];
+  if(!n){el.innerHTML='Nothing left on today’s clock. Tap › for tomorrow.';return}
+  const dur=span(n.t-now);
+  el.innerHTML='Next: <b>'+fmt(n.t)+'</b> — '+n.title+' <span style="opacity:.8">in '+dur+'</span>';
+}
+function renderTimeline(){
+  const {ds,de,hrs,R,ev,ss}=S,pct=t=>Math.max(0,Math.min(100,(t-ds)/(de-ds)*100));
+  let h='';
+  if(ss.open&&!ss.all)h+='<div class="sess" style="left:'+pct(ss.s)+'%;width:'+(pct(ss.e)-pct(ss.s))+'%"><span>'+marketName()+' open</span></div>';
+  h+='<div class="lane">';
+  if(hrs)h+=hrs.map(x=>{const l=pct(x.s),w=pct(x.e)-l;return '<div class="hr-'+HR[x.r][0]+'" style="left:'+l+'%;width:'+w+'%" title="'+x.r+' hour '+fmt(x.s)+'–'+fmt(x.e)+'"><span class="g">'+g(x.r)+'</span></div>'}).join('');
+  else h+='<div style="left:0;width:100%">No sunrise or sunset at this latitude today</div>';
+  h+='</div><div class="lane">';
+  const segs=[];const bounds=[ds,...R.ing.filter(i=>i.t>ds&&i.t<de).map(i=>i.t),de];
+  for(let i=0;i+1<bounds.length;i++)segs.push([bounds[i],bounds[i+1]]);
+  h+=segs.map(([a,b])=>{const s=moonSignAt((a+b)/2),l=pct(a),w=pct(b)-l;return '<div style="left:'+l+'%;width:'+w+'%"><span class="g">'+g('Moon')+'</span>&nbsp;'+(w>9?'in ':'')+SIGNS[s]+'</div>'}).join('');
+  h+=R.voc.filter(v=>v.last&&v.e>ds&&v.s<de).map(v=>{const l=pct(v.s),w=pct(v.e)-l;return '<div class="void" style="left:'+l+'%;width:'+w+'%">'+(w>7?'void':'')+'</div>'}).join('');
+  h+='</div><div class="lane ev">';
+  h+=ev.map((e,i)=>{const sym=e.k==='moon'||e.k==='pa'?g(e.q||'Moon'):e.k==='hour'?'':e.k==='voc'?'v':e.k==='ing'?SG[moonSignAt(e.t+6e4)]+VS:e.k==='phase'?e.gl.split(' ')[1]:e.k==='date'?e.gl:'R';
+    return e.k==='hour'||e.day?'':'<i class="tick'+(i%2?' l1':'')+'" style="left:'+pct(e.t)+'%;background:var(--'+e.tone+')"><span style="color:var(--'+e.tone+')">'+(e.k==='pa'?e.gl:sym)+'</span></i>'}).join('');
+  h+='</div><div class="axis">';
+  for(let k=0;k<24;k+=3){const t=ds+k*H;h+='<span style="left:'+pct(t)+'%">'+fmtH(t)+'</span>'}
+  h+='</div>';
+  if(S.isToday)h+='<div class="now" style="left:'+pct(Date.now())+'%" title="Now"></div>';
+  h+='<div class="mom" id="momline" style="left:'+pct(mom())+'%"></div>';
+  $('tl').innerHTML=h;
+}
+const dots=w=>'<span class="dots" aria-label="weight '+w+' of 5">'+'●'.repeat(w)+'<i>'+'●'.repeat(5-w)+'</i></span>';
+function visible(){return S.ev.filter(e=>!cfg.only||e.in||e.k==='date')}
+function renderList(){
+  const rows=visible();
+  $('lh').textContent=(cfg.only?'In-session timestamps':'Timestamps to watch')+' · '+rows.length;
+  $('list').tBodies[0].innerHTML=rows.length?rows.map(e=>'<tr class="'+(e.in?'in':S.ss.open?'out':'')+'" data-t="'+e.t+'"><td class="tm">'+when(e)+'</td><td class="ev"><b><span class="g">'+e.gl+'</span>'+e.title+'</b></td><td><span class="pill p-'+e.tone+'">'+TONE[e.tone]+'</span>'+e.read+'</td><td>'+dots(e.w)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No exact events in this window. Quiet days are often trend days.</td></tr>';
+  markNow();
+}
+function renderHours(){
+  const {hrs,ss}=S,t=mom();
+  if(!hrs){$('hours').innerHTML='<p class="empty">The Sun does not rise or set at this latitude today, so there are no planetary hours.</p>';return}
+  $('hours').innerHTML=hrs.map(x=>'<button class="hc t-'+HR[x.r][0]+(inS(x.s+1,ss)||inS(x.e-1,ss)?' in':'')+(t>=x.s&&t<x.e?' cur':'')+'" data-t="'+(x.s+6e4)+'"><small>'+fmt(x.s)+' – '+fmt(x.e)+(x.day?'':' · night')+'</small><b><span class="g">'+g(x.r)+'</span>'+x.r+'</b><small>'+HR[x.r][1]+'</small><small class="do">Do: '+PLAY[x.r].do+'</small></button>').join('');
+}
+function renderWheel(){
+  const t=mom(),L={},Rx={};for(const p of PL){L[p]=lon(p,t);Rx[p]=p!=='Sun'&&p!=='Moon'&&speed(p,t)<0}
+  const cx=200,cy=200,P=(r,l)=>[(cx-r*Math.cos(l*Math.PI/180)).toFixed(1),(cy+r*Math.sin(l*Math.PI/180)).toFixed(1)];
+  let s='<circle cx="200" cy="200" r="190" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.35)"/>';
+  for(let i=0;i<12;i++){const a=i*30,b=a+30,[x0,y0]=P(190,a),[x1,y1]=P(190,b),[x2,y2]=P(156,b),[x3,y3]=P(156,a),[gx,gy]=P(173,a+15);
+    s+='<path class="seg'+(i%2)+'" d="M'+x0+' '+y0+'A190 190 0 0 0 '+x1+' '+y1+'L'+x2+' '+y2+'A156 156 0 0 1 '+x3+' '+y3+'Z"/><text class="sg" x="'+gx+'" y="'+gy+'">'+SG[i]+VS+'</text>'}
+  for(let d=0;d<360;d+=5){const [a,b]=P(156,d),[c,e]=P(d%30?152:146,d);s+='<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+e+'" stroke="rgba(255,255,255,.35)"/>'}
+  s+='<circle cx="200" cy="200" r="92" fill="none" stroke="rgba(255,255,255,.18)"/>';
+  for(let i=0;i<PL.length;i++)for(let j=i+1;j<PL.length;j++){
+    const p=PL[i],q=PL[j],d=n360(L[p]-L[q]),orb=p==='Moon'||q==='Moon'?6:3;
+    for(const as of ASP){if(as.a===0)continue;const off=Math.min(Math.abs(n180(d-as.a)),Math.abs(n180(d+as.a)));if(off<orb){
+      const tone=p==='Moon'?moonRead(q,as).tone:pairRead(p,q,as).tone,[x1,y1]=P(92,L[p]),[x2,y2]=P(92,L[q]);
+      s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:var(--'+tone+')" stroke-width="'+(off<1?3:1.6)+'" opacity=".9"/>'}}
+  }
+  const pts=PL.map(p=>({p,l:L[p]})).sort((a,b)=>a.l-b.l),placed=[];
+  for(const o of pts){let lv=0;while(placed.some(q=>q.lv===lv&&Math.abs(n180(q.l-o.l))<9))lv++;o.lv=lv;placed.push(o)}
+  for(const o of pts){const r=130-o.lv*22,[x,y]=P(r,o.l),[a,b]=P(156,o.l),[c,e]=P(144,o.l);
+    s+='<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+e+'" stroke="'+(o.p==='Moon'?'#ff7a3d':'#fff')+'" stroke-width="2"/><text class="pl" x="'+x+'" y="'+y+'" fill="'+(o.p==='Moon'?'#ff7a3d':'#fff')+'">'+g(o.p)+'</text>'+(Rx[o.p]?'<text class="rx" x="'+(+x+11)+'" y="'+(+y+9)+'">R</text>':'')}
+  const hr=hourAt(t);
+  s+='<text class="ct" x="200" y="190">'+fmt(t)+'</text><text class="cs" x="200" y="212">'+(hr?hr.r+' hour':'')+'</text>';
+  $('wheel').innerHTML=s;
+  $('mtime').textContent='Wheel moment: '+fmt(t)+' (drag to scrub the day)';
+  const v=vocAt(t),bits=[g('Moon')+' in '+SIGNS[moonSignAt(t)]+(v?', void until '+fmt(v.e):'')];
+  if(hr)bits.push(hr.r+' hour: '+HR[hr.r][1].toLowerCase());
+  bits.push(inS(t,S.ss)?(S.ss.all?'24/7 market':marketName()+' open'):marketName()+' closed');
+  $('minfo').textContent=bits.join(' · ');
+  renderPlay(t,hr,v);
+  $('skyh').textContent='Sky at '+fmt(t);
+  $('pos').innerHTML=PL.map(p=>{const l=L[p],dg=l%30;return '<tr><td><span class="g">'+g(p)+'</span>'+p+'</td><td>'+Math.floor(dg)+'°'+String(Math.floor(dg%1*60)).padStart(2,'0')+'′ '+SIGNS[Math.floor(l/30)%12]+'</td><td>'+(Rx[p]?'<span class="rx">Retrograde</span>':'Direct')+'</td></tr>'}).join('');
+  const orbs=[],PP=PL.filter(p=>p!=='Moon');
+  for(let i=0;i<PP.length;i++)for(let j=i+1;j<PP.length;j++){const p=PP[i],q=PP[j],d=n360(L[p]-L[q]);for(const as of ASP){const off=Math.min(Math.abs(n180(d-as.a)),Math.abs(n180(d+as.a)));if(off<2){const r=pairRead(p,q,as);orbs.push({off,html:'<li><span class="g">'+g(p)+' '+as.s+VS+' '+g(q)+'</span> <b>'+p+' '+as.n+' '+q+'</b> · '+off.toFixed(1)+'° · <span class="pill p-'+r.tone+'">'+TONE[r.tone]+'</span></li>'})}}}
+  orbs.sort((a,b)=>a.off-b.off);
+  $('orbs').innerHTML=orbs.length?orbs.map(o=>o.html).join(''):'<li>No slow-planet aspects within 2° right now.</li>';
+  const ml=$('momline');if(ml)ml.style.left=((t-S.ds)/(S.de-S.ds)*100)+'%';
+  for(const b of document.querySelectorAll('.hc'))b.classList.toggle('cur',S.hrs&&(()=>{const x=S.hrs.find(h=>Math.abs(h.s+6e4-+b.dataset.t)<1);return x&&t>=x.s&&t<x.e})());
+}
+function renderPlay(t,hr,v){
+  const el=$('nowplay');
+  if(!hr){el.innerHTML='<p>No planetary hours at this latitude today.</p>';$('mplay').textContent=''}
+  else{
+    const P=PLAY[hr.r],tone=HR[hr.r][0],adj=[];
+    if(v)adj.push('Moon void of course until '+fmt(v.e)+': manage open trades and skip new entries.');
+    if(hr.dr===hr.r)adj.push('The hour ruler matches the day ruler ('+hr.r+'), so its character is doubled.');
+    const asp=S.ev.find(e=>e.k==='moon'&&e.t>=hr.s&&e.t<hr.e);
+    if(asp)adj.push(asp.title+' at '+fmt(asp.t)+' leans '+TONE[asp.tone].toLowerCase()+' and overrides the hour\u2019s tone around that time.');
+    if(!inS(t,S.ss))adj.push(marketName()+' is closed: thin volume, so the tone matters less.');
+    el.innerHTML='<p class="pk"><span class="g">'+g(hr.r)+'</span> '+hr.r+' hour, '+fmt(hr.s)+'\u2013'+fmt(hr.e)+' <span class="pill p-'+tone+'">'+TONE[tone]+'</span></p><p><b>Price action:</b> '+P.act+'.</p><p><b>Do:</b> '+P.do+'.</p><p><b>Avoid:</b> '+P.avoid+'.</p><p><b>Best setup:</b> '+P.setup+'.</p>'+(adj.length?'<ul>'+adj.map(a=>'<li>'+a+'</li>').join('')+'</ul>':'');
+    $('mplay').textContent='Do now: '+P.do+'.';
+  }
+  $('play').tBodies[0].innerHTML=PO.map(p=>'<tr class="'+(hr&&hr.r===p?'cur':'')+'"><td><b class="t-'+HR[p][0]+'"><span class="g">'+g(p)+'</span> '+p+'</b><br><span class="pill p-'+HR[p][0]+'">'+TONE[HR[p][0]]+'</span></td><td>'+PLAY[p].act+'</td><td>'+PLAY[p].do+'</td><td>'+PLAY[p].avoid+'</td><td>'+PLAY[p].setup+'</td></tr>').join('');
+}
+function renderWeek(){
+  const sel=ymdStr(S.ymd);
+  $('week').innerHTML=S.days.map(d=>{
+    const pool=d.ss.open?d.ev.filter(e=>e.in||e.k==='date'):d.ev;
+    const top=[...pool].sort((a,b)=>b.w-a.w||a.t-b.t).slice(0,4).sort((a,b)=>a.t-b.t);
+    const label=fmtDay(d.ymd,{weekday:'short',month:'short',day:'numeric'});
+    return '<button class="wd'+(ymdStr(d.ymd)===sel?' sel':'')+'" data-d="'+ymdStr(d.ymd)+'"><span class="dn">'+label+'<small>'+(d.ss.open?(d.ss.all?'24/7':pool.filter(e=>e.in).length+' in session'):'market closed')+'</small></span><span class="chips">'+(top.length?top.map(e=>'<span class="chip c-'+e.tone+(e.w>=5?' big':'')+'">'+(e.k==='date'?'<span class="g">'+e.gl+'</span> '+(e.day?'':fmt(e.t)+' ')+e.title:fmt(e.t)+' <span class="g">'+e.gl+'</span>')+'</span>').join(''):'<span class="chip">Quiet</span>')+'</span></button>'}).join('');
+}
+const dayMs=(a,n)=>{const b=addDays(a,n);return zoned(b[0],b[1],b[2],0,0,tzName())};
+/* Big dates stay listed until their day is over. */
+function renderDates(){
+  const now=Date.now(),rows=DATES.filter(x=>dayMs(x.d,1)>now);
+  $('dates').tBodies[0].innerHTML=rows.length?rows.map(x=>{
+    const left=(x.t||dayMs(x.d,0))-now,c=left<=0?(x.t?'Out now':'Today'):left>=2*D?Math.floor(left/D)+' days':left>=D?'1 day '+Math.floor(left%D/H)+' h':span(left);
+    const at=x.t?ymdOf(x.t,tzName()):x.d;
+    return '<tr data-d="'+ymdStr(at)+'"><td class="tm">'+fmtDay(at,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(x.t?'<br>'+fmt(x.t):'')+'</td><td><button>'+x.title+'</button></td><td>'+x.read+'.</td><td class="tm'+(left<D?' soon':'')+'">'+c+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">All of these dates have passed.</td></tr>';
+}
+function render(){renderDates();renderHead();renderTimeline();renderList();renderHours();renderWheel();renderWeek()}
+
+/* ---------- controls ---------- */
+function setDate(a){$('date').value=ymdStr(a);load(a)}
+function curYmd(){const v=$('date').value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return todayYmd();return v.split('-').map(Number)}
+const tzs=['local','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Europe/London','Europe/Berlin','Asia/Tokyo','Asia/Hong_Kong','Australia/Sydney','UTC'];
+$('tz').innerHTML=tzs.filter((z,i)=>i===0||z!==LOCAL).map(z=>'<option value="'+z+'">'+(z==='local'?'My time ('+LOCAL.replace(/_/g,' ').split('/').pop()+')':z.replace(/_/g,' ').split('/').pop())+'</option>').join('');
+$('tz').value=cfg.tz;if($('tz').value!==cfg.tz){cfg.tz='local';$('tz').value='local'}
+$('market').value=cfg.market;$('lat').value=cfg.lat;$('lon').value=cfg.lon;$('only').checked=!!cfg.only;
+$('prev').addEventListener('click',()=>setDate(addDays(curYmd(),-1)));
+$('fwd').addEventListener('click',()=>setDate(addDays(curYmd(),1)));
+$('today').addEventListener('click',()=>setDate(todayYmd()));
+$('date').addEventListener('change',()=>load(curYmd()));
+$('market').addEventListener('change',e=>{cfg.market=e.target.value;cfg.lat=MK[cfg.market].lat;cfg.lon=MK[cfg.market].lon;$('lat').value=cfg.lat;$('lon').value=cfg.lon;save();load(curYmd())});
+$('tz').addEventListener('change',e=>{cfg.tz=e.target.value;save();load(curYmd())});
+for(const id of ['lat','lon'])$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)){cfg[id]=v;save();load(curYmd())}});
+$('only').addEventListener('change',e=>{cfg.only=e.target.checked;save();renderList()});
+$('scrub').addEventListener('input',renderWheel);
+const jump=t=>{$('scrub').value=Math.round((t-S.ds)/6e4);renderWheel()};
+$('list').addEventListener('click',e=>{const r=e.target.closest('tr[data-t]');if(r){jump(+r.dataset.t);document.querySelector('.hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+$('hours').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)jump(+b.dataset.t)});
+$('tl').addEventListener('click',e=>{const r=$('tl').getBoundingClientRect(),f=(e.clientX-r.left)/r.width;jump(S.ds+Math.max(0,Math.min(.9999,f))*(S.de-S.ds))});
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDate(b.dataset.d.split('-').map(Number))});
+$('dates').addEventListener('click',e=>{const r=e.target.closest('tr[data-d]');if(r){setDate(r.dataset.d.split('-').map(Number));$('lh').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+$('copy').addEventListener('click',async()=>{
+  const lines=[fmtDay(S.ymd,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · times in '+tzName(),...visible().map(e=>when(e)+(e.in?' *':'  ')+' '+e.title+' — '+TONE[e.tone]+'. '+e.read)];
+  if(S.ss.open&&!S.ss.all)lines.push('* inside '+marketName()+' hours');
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('copy').textContent='Copied'}catch(err){$('copy').textContent='Copy blocked'}
+  setTimeout(()=>{$('copy').textContent='Copy list'},1800);
+});
+addEventListener('claude:export',e=>e.detail.setRows('#list',visible().map(x=>({Time:when(x),'In session':x.in?'yes':'no',Event:x.title,Read:TONE[x.tone]+'. '+x.read,Weight:String(x.w)}))));
+function tick(){renderDates();if(S.isToday&&ymdStr(S.ymd)!==ymdStr(todayYmd())){setDate(todayYmd());return}if(S.isToday){renderNext();markNow();const n=document.querySelector('.now');if(n)n.style.left=((Date.now()-S.ds)/(S.de-S.ds)*100)+'%'}}
+setInterval(tick,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+if(!A){$('err').style.display='block';$('err').textContent='The astronomy library did not load. Check your connection and reload.';$('h1').textContent='Sky unavailable'}
+else{
+  const start=()=>{try{setDate($('date').value&&/^\d{4}-\d\d-\d\d$/.test($('date').value)?curYmd():todayYmd())}catch(err){$('err').style.display='block';$('err').textContent='Something went wrong computing the sky: '+err.message}};
+  document.fonts&&document.fonts.ready?document.fonts.ready.then(start):start();
+}
+}
+</script>
+</body>
+</html>
