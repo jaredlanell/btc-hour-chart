@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTC hour chart</title>
+<meta name="description" content="Live Bitcoin chart marked with planetary hours and today's opening range against yesterday's.">
+<meta property="og:title" content="BTC hour chart"><meta property="og:description" content="Live Bitcoin chart marked with planetary hours and today's opening range against yesterday's.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0e9470,#35d1a0);--down:light-dark(#d33440,#ff6b73);--acc:#ff7a3d;--now:light-dark(#d9500f,#ff7a3d);--prev:light-dark(#2563c9,#6fa8ff);
+--Sun:light-dark(#a87400,#f2c14b);--Moon:light-dark(#4f7393,#b9d3ea);--Mercury:light-dark(#0b7f8c,#5fd0da);--Venus:light-dark(#b0418a,#f29ad2);--Mars:light-dark(#c22f2f,#ff7d6e);--Jupiter:light-dark(#7a3fd1,#c09bff);--Saturn:light-dark(#77603a,#cdb58a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:18px max(2.5vw,16px)}
+main{padding:14px max(2.5vw,16px) 48px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:26px;margin:32px 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:end;justify-content:space-between}
+.px{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.px small{display:block;font-size:14px;font-weight:600;color:#c9d0ff;margin-top:4px}
+#nexth{font-size:17px;max-width:62ch;color:#dfe3ff}#nexth b{color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.ctl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mute)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pl button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,var(--bg));color:var(--ink);border-color:var(--c)}
+#pl button[aria-pressed=false]{opacity:.6}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
+#read{min-height:24px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0}#read b{color:var(--ink)}
+#box{background:var(--bg)}
+#chart{height:clamp(420px,58vh,820px);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+#box:fullscreen{padding:14px;overflow:auto}#box:fullscreen #chart{height:calc(100vh - 150px)}
+#msg{position:absolute;inset:auto 0 44px;text-align:center;z-index:5;pointer-events:none;color:var(--mute);font-size:14px}
+.orb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:820px){.orb{grid-template-columns:minmax(0,1fr)}}
+.orb div{background:var(--card);border-radius:10px;padding:12px 16px}
+.orb b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.orb .n b{color:var(--now)}.orb .p b{color:var(--prev)}
+.orb span{color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
+tr.cur td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+tr.past{color:var(--mute)}
+td:first-child,td:nth-child(2),td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child{font-weight:700}
+td small{display:block;color:var(--mute);font-size:14px}
+.up{color:var(--up)}.dn{color:var(--down)}
+.note{color:var(--mute);max-width:80ch;font-size:15px}
+@media(max-width:600px){td,th{padding:8px 5px;font-size:14px}td:nth-child(2){white-space:normal}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div><h1>BTC hour chart</h1><div id="nexth"></div></div><div class="px"><span id="price">Loading</span><small id="live">Connecting</small></div></div>
+</header>
+<main>
+<div id="box">
+<div class="ctl">
+<div id="tf" role="group" aria-label="Candle size"></div>
+<div id="pl" role="group" aria-label="Planetary hours shown"></div>
+<label>ORB <select id="len"><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
+<label>from <select id="anc"><option value="ny">8:30 am Chicago</option><option value="utc">UTC midnight</option></select></label>
+<div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
+</div>
+<div id="read"></div>
+<div id="chart"><div id="msg"></div></div>
+<div class="orb"><div class="n"><span id="nT"></span><b id="nV"></b><span id="nS"></span></div><div class="p"><span id="pT"></span><b id="pV"></b><span id="pS"></span></div><div><span>Today against yesterday</span><b id="cV"></b><span id="cS"></span></div></div>
+</div>
+<h2>Today's hours</h2>
+<table><thead><tr><th>Hour</th><th>Chicago time</th><th>What happens in it</th><th>BTC move</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Click a row to jump to it on the chart. Each hour is named after its biggest event: US data and Fed news first, then the stock open and close, planet and Moon events, Fortuna, other market clocks, and last a planet rising, setting, or at its highest or lowest. The Lot of Fortune uses the day formula while the Sun is up and the night formula after sunset.</p>
+<p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
+<p class="note">All times are Chicago time, and planetary hours are worked out for Chicago’s sunrise and sunset, so they will differ where you are. Charts by <a href="https://www.tradingview.com/" style="color:inherit">TradingView Lightweight Charts</a>.</p>
+</main>
+<script src="lib/lightweight-charts.js"></script>
+<script src="lib/astronomy.js"></script>
+<script src="astro.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
+const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
+let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('btchour.cfg',JSON.stringify(cfg))}catch(e){}};
+const clk=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:CT,hour:'numeric',minute:'2-digit'}).replace(' AM',' am').replace(' PM',' pm');
+const usd=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
+const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+const span=ms=>{const m=Math.max(1,Math.ceil(ms/M));return m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'};
+const OFF=offset(Date.now(),CT);              /* chart axis runs on Chicago time */
+const cs=t=>(t+OFF)/1000,un=s=>s*1000-OFF;
+const col=n=>{const p=$('msg'),o=p.style.color;p.style.color='var(--'+n+')';const c=getComputedStyle(p).color;p.style.color=o;return c};
+let C={};const colors=()=>{for(const n of ['bg','ink','mute','line','up','down','now','prev',...CH])C[n]=col(n)};colors();
+
+/* ---------- chart ---------- */
+const LC=LightweightCharts;
+const chart=LC.createChart($('chart'),{autoSize:true,crosshair:{mode:0},rightPriceScale:{scaleMargins:{top:.24,bottom:.06}},localization:{timeFormatter:s=>new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(un(s))},timeScale:{tickMarkFormatter:(s,k)=>k<3?new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,month:'short',day:'numeric'}):clk(un(s)).replace(':00',''),timeVisible:true,secondsVisible:false,minBarSpacing:1}});
+const candles=chart.addCandlestickSeries({priceFormat:{type:'price',precision:0,minMove:1}});
+const ghost=chart.addLineSeries({priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+const ts=chart.timeScale();
+function theme(){colors();
+  chart.applyOptions({layout:{background:{color:C.bg},textColor:C.mute,fontFamily:'Figtree, system-ui, sans-serif',fontSize:13},grid:{vertLines:{visible:false},horzLines:{color:C.line}},rightPriceScale:{borderColor:C.line},timeScale:{borderColor:C.line}});
+  candles.applyOptions({upColor:C.up,downColor:C.down,wickUpColor:C.up,wickDownColor:C.down,borderVisible:false})}
+theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+
+let bars=[],m5=new Map(),gen=0,ws,lastMsg=0,ready=false,loadingOld=false,noOlder=false;
+const step=()=>TF[cfg.tf]*M;
+const X=t=>{if(!bars.length)return null;const l=(t-bars[0].t)/step()-.5,i=Math.floor(l),a=ts.logicalToCoordinate(i),b=ts.logicalToCoordinate(i+1);return a===null||b===null?null:a+(b-a)*(l-i)};
+
+/* ---------- opening ranges ---------- */
+const today=()=>ymdOf(Date.now(),CT);
+function anchors(){
+  if(cfg.anc==='utc'){const d=ymdOf(Date.now(),'UTC'),a=Date.UTC(d[0],d[1]-1,d[2]);return[a,a-D]}
+  const d=today(),y=addDays(d,-1);return[zoned(...d,8,30,CT),zoned(...y,8,30,CT)];
+}
+function range(a){
+  const end=a+cfg.len*M,now=Date.now();if(now<a)return{a,end,wait:true};
+  let hi=-1/0,lo=1/0,n=0;for(let t=a;t<end;t+=5*M){const b=m5.get(t);if(b){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l);n++}}
+  if(!n)return null;
+  const r={a,end,hi,lo,forming:now<end};
+  if(!r.forming)for(let t=end;t<a+D&&t+5*M<=now;t+=5*M){const b=m5.get(t);if(!b)continue;if(b.c>hi||b.c<lo){r.brk={t:t+5*M,up:b.c>hi};break}}
+  return r;
+}
+let orbs=[null,null];
+const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)]};
+
+/* ---------- hours, worked out a day at a time so the page never stalls ---------- */
+const queue=[];let working=false;
+function hoursOf(d){const k=ymdStr(d);if(dayCache[k])return dayCache[k];if(!queue.some(q=>ymdStr(q)===k)){queue.push(d);work()}return[]}
+function work(){if(working)return;working=true;setTimeout(()=>{const d=queue.pop();if(d)skyDay(d);working=false;redraw();if(queue.length)work();else table()},15)}
+function hoursIn(t0,t1){const out=[];let d=addDays(ymdOf(t0,CT),-1);const e=ymdStr(ymdOf(t1,CT));for(let i=0;i<40;i++){out.push(...hoursOf(d));if(ymdStr(d)===e)break;d=addDays(d,1)}return out.filter(h=>h.e>t0&&h.s<t1&&cfg.pl.includes(h.r))}
+const evName=h=>h.ev.length?h.ev[0].n:'No exact event';
+
+/* ---------- overlay: hour bands, lines, labels, opening ranges ---------- */
+let redraw=()=>{};
+function wrap(c,s,w){const out=[];let l='';for(const x of s.split(' ')){const n=l?l+' '+x:x;if(c.measureText(n).width>w&&l){out.push(l);l=x}else l=n}out.push(l);return out}
+function visible(w){const r=ts.getVisibleLogicalRange();if(!r||!bars.length)return null;return[bars[0].t+(r.from)*step(),bars[0].t+(r.to+1)*step()]}
+function back(c,W,Ht){
+  const v=visible(W);if(!v)return;const per=X(v[0]+H)-X(v[0]);
+  $('msg').textContent=per*.7<7?'Zoom in to see the planetary hours':'';
+  if(per*.7>=7)for(const h of hoursIn(...v)){const a=X(h.s),b=X(h.e);c.globalAlpha=.1;c.fillStyle=C[h.r];c.fillRect(a,0,b-a,Ht)}
+  const box=(r,k,end)=>{if(!r||r.wait)return;const a=X(r.a),m=X(Math.min(r.end,end)),b=X(end),y=candles.priceToCoordinate(r.hi),z=candles.priceToCoordinate(r.lo);if(y===null||z===null)return;
+    c.fillStyle=C[k];c.globalAlpha=.1;c.fillRect(a,y,b-a,z-y);c.globalAlpha=.24;c.fillRect(a,y,m-a,z-y);
+    c.globalAlpha=1;c.strokeStyle=C[k];c.lineWidth=1.5;c.setLineDash(k==='prev'?[6,4]:[]);for(const q of [y,z]){c.beginPath();c.moveTo(a,q);c.lineTo(b,q);c.stroke()}c.setLineDash([])};
+  const[a0]=anchors();box(orbs[1],'prev',a0+D);box(orbs[0],'now',a0+D);c.globalAlpha=1;
+}
+function front(c,W,Ht){
+  const v=visible(W);if(!v)return;const per=X(v[0]+H)-X(v[0]);
+  c.textBaseline='top';
+  if(per*.7>=7){
+    const hs=hoursIn(...v);
+    c.lineWidth=1;for(const h of hs){c.strokeStyle=C[h.r];c.globalAlpha=.85;for(const[t,d]of[[h.s,[]],[h.e,[4,4]]]){const x=Math.round(X(t))+.5;c.setLineDash(d);c.beginPath();c.moveTo(x,0);c.lineTo(x,Ht);c.stroke()}}
+    c.setLineDash([]);c.globalAlpha=1;
+    for(const h of hs){const a=X(h.s),b=X(h.e),w=b-a;
+      if(w>=84){const x=Math.max(a,0)+6,ww=b-x-4;if(ww<70)continue;c.save();c.beginPath();c.rect(a,0,w,Ht);c.clip();
+        c.font='700 14px Figtree, sans-serif';c.fillStyle=C[h.r];c.fillText(c.measureText(h.r+' hour').width>ww+2?h.r:h.r+' hour',x,7);
+        c.font='600 13px Figtree, sans-serif';c.fillStyle=C.ink;let y=26;const L=wrap(c,evName(h),ww).slice(0,4);for(const l of L){c.fillText(l,x,y);y+=16}
+        c.font='13px Figtree, sans-serif';c.fillStyle=C.mute;if(h.ev.length)c.fillText(clk(h.ev[0].t),x,y);c.restore()}
+      else if(w>=17&&a>-4){c.save();c.translate(a+w/2+(w>=30?7:6),8);c.rotate(Math.PI/2);c.textBaseline='alphabetic';c.translate(0,w>=30?11:10);
+        c.font='700 13px Figtree, sans-serif';c.fillStyle=C[h.r];const n=h.r+' ';c.fillText(n,0,0);const o=c.measureText(n).width;c.font='600 13px Figtree, sans-serif';c.fillStyle=C.ink;c.fillText(evName(h),o,0);c.restore()}
+    }
+  }
+  /* now */
+  const nx=X(Date.now());if(nx!==null){c.strokeStyle=C.ink;c.globalAlpha=.5;c.setLineDash([2,3]);c.beginPath();c.moveTo(nx,0);c.lineTo(nx,Ht);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+  /* range names, kept apart when the two ranges sit close together */
+  c.font='700 13px Figtree, sans-serif';const tags=[];
+  for(const[r,k,n]of[[orbs[1],'prev','Yesterday'],[orbs[0],'now','Today']])if(r&&!r.wait)for(const[p,s,up]of[[r.hi,'high',1],[r.lo,'low',0]]){const y=candles.priceToCoordinate(p);if(y!==null)tags.push({k,s:n+' ORB '+s+' '+usd(p),y:up?y-17:y+4})}
+  tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<17)tags[i].y=tags[i-1].y+17;
+  for(const t of tags){const w=c.measureText(t.s).width,x=W-w-10;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,t.y-1,w+8,16);c.globalAlpha=1;c.fillStyle=C[t.k];c.fillText(t.s,x,t.y)}
+}
+const view=(z,f)=>({zOrder:()=>z,renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:c,mediaSize:s})=>{c.save();f(c,s.width,s.height);c.restore()})})});
+const views=[view('bottom',back),view('top',front)];
+candles.attachPrimitive({attached(p){redraw=p.requestUpdate},paneViews:()=>views,updateAllViews(){},
+  autoscaleInfo(){const r=orbs.filter(x=>x&&!x.wait);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
+
+/* ---------- data ---------- */
+const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
+async function get(tf,end){const r=await fetch(REST+'&interval='+tf+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)throw Error('Binance answered '+r.status);return(await r.json()).map(row)}
+function fill(a){const s=step(),o=[];for(const b of a){while(o.length&&b.t-o[o.length-1].t>s)o.push({t:o[o.length-1].t+s});o.push(b)}return o}
+function future(){const l=bars[bars.length-1].t,s=step(),n=Math.min(1500,Math.ceil(16*H/s)),g=[];for(let i=1;i<=n;i++)g.push({time:cs(l+i*s)});ghost.setData(g)}
+function put(){candles.setData(bars.map(cd));future()}
+function look(a,b){const s=step(),f=t=>(t-bars[0].t)/s-.5;ts.setVisibleLogicalRange({from:f(a),to:f(b)});chart.priceScale('right').applyOptions({autoScale:true})}
+function viewToday(){const n=Date.now();if(cfg.tf==='1h')look(n-4*D,n+12*H);else if(cfg.tf==='1m')look(n-2.5*H,n+1.6*H);else look(n-6*H,n+5*H)}
+async function load(keep){
+  const g=++gen;$('live').textContent='Loading';
+  try{
+    const[a,b]=await Promise.all([get(cfg.tf),get('5m')]);if(g!==gen)return;
+    let old=[];if(cfg.tf==='1m'&&!keep)old=[].concat(...await Promise.all([2,1].map(i=>get('1m',a[0].t-1-(i-1)*1000*M))));if(g!==gen)return;
+    const r=keep&&ts.getVisibleLogicalRange();
+    if(keep&&bars.length){const m=new Map(bars.map(x=>[x.t,x]));for(const x of a)m.set(x.t,x);bars=fill([...m.values()].filter(x=>x.o!==undefined).sort((x,y)=>x.t-y.t))}else{bars=fill(old.concat(a));noOlder=false}
+    m5=new Map(b.map(x=>[x.t,x]));setOrbs();put();ready=true;if(r)ts.setVisibleLogicalRange(r);else viewToday();
+    $('price').textContent='$'+usd(bars[bars.length-1].c);$('live').textContent='Connecting';tick();table();connect(g);
+  }catch(e){if(g===gen){$('live').textContent='Can’t reach prices, trying again';setTimeout(()=>g===gen&&load(keep),5000)}}
+}
+function connect(g){
+  if(ws){ws.onclose=ws.onmessage=null;ws.close()}
+  const w=ws=new WebSocket(WS+[...new Set([cfg.tf,'5m'])].map(x=>'btcusdt@kline_'+x).join('/'));lastMsg=Date.now();
+  w.onmessage=e=>{if(g!==gen)return;lastMsg=Date.now();const k=JSON.parse(e.data).data.k,b={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c};
+    if(k.i==='5m')m5.set(b.t,b);
+    if(k.i===cfg.tf){const l=bars[bars.length-1];if(b.t===l.t)bars[bars.length-1]=b;else if(b.t===l.t+step())bars.push(b);else if(b.t>l.t)return load(true);else return;
+      candles.update(cd(b));if(b.t!==l.t)future()}
+    setOrbs();$('price').textContent='$'+usd(b.c);$('live').textContent='Live, Binance';document.title='$'+usd(b.c)+' BTC hour chart'};
+  w.onclose=()=>{if(g===gen){$('live').textContent='Reconnecting';setTimeout(()=>g===gen&&load(true),3000)}};
+}
+/* scroll left for older candles */
+ts.subscribeVisibleLogicalRangeChange(async r=>{
+  if(!r||r.from>15||loadingOld||noOlder||!ready)return;loadingOld=true;const g=gen;
+  try{const a=await get(cfg.tf,bars[0].t-1);if(g===gen){if(!a.length)noOlder=true;else{const n=bars.length;bars=fill(a.concat(bars));const add=bars.length-n,v=ts.getVisibleLogicalRange();put();ts.setVisibleLogicalRange({from:v.from+add,to:v.to+add})}}}catch(e){}
+  setTimeout(()=>loadingOld=false,400);
+});
+
+/* ---------- words around the chart ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}
+chart.subscribeCrosshairMove(p=>{
+  if(p.time===undefined){$('read').textContent='';return}
+  const t=un(p.time),b=p.seriesData.get(candles),mid=t+step()/2,h=hoursIn(mid,mid+1)[0];
+  $('read').innerHTML='<b>'+new Date(t).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(t)+'</b>'+(b&&b.open!==undefined?' &nbsp;open '+usd(b.open)+', high '+usd(b.high)+', low '+usd(b.low)+', close '+usd(b.close):'')+(h?' &nbsp;<b>'+h.r+' hour:</b> '+esc(h.ev.slice(0,3).map(e=>e.n+' '+clk(e.t)).join(', ')||'no exact event'):'');
+});
+function move(h){const n=Date.now();if(h.s>n)return null;const f=t=>m5.get(Math.floor(t/(5*M))*5*M),a=f(h.s),b=h.e>n?[...m5.values()].reduce((x,y)=>y.t>x.t?y:x,{t:0}):f(h.e-1);return a&&b&&b.c?(b.c/a.o-1)*100:null}
+let listed=[];
+function table(){
+  const n=Date.now(),d=today();listed=hoursOf(d).filter(h=>cfg.pl.includes(h.r));
+  $('rows').innerHTML=listed.map((h,i)=>{const m=move(h),cur=n>=h.s&&n<h.e;return'<tr data-i="'+i+'" class="'+(cur?'cur':h.e<=n?'past':'')+'"><td style="color:var(--'+h.r+')">'+h.r+'</td><td>'+clk(h.s)+' to '+clk(h.e)+'</td><td>'+(h.ev.length?'<b>'+esc(h.ev[0].n)+'</b>, '+clk(h.ev[0].t)+(h.ev.length>1?'<small>'+esc(h.ev.slice(1,5).map(e=>e.n+' '+clk(e.t)).join(', '))+'</small>':''):'No exact event')+'</td><td>'+(m===null?'':'<span class="'+(m>=0?'up':'dn')+'">'+pct(m)+'</span>'+(cur?' so far':''))+'</td></tr>'}).join('')||'<tr><td colspan="4">'+(cfg.pl.length?'Working out the hours':'Turn on a planet above the chart')+'</td></tr>';
+}
+$('rows').onclick=e=>{const r=e.target.closest('tr[data-i]');if(!r||!ready)return;const h=listed[r.dataset.i];look(h.s-2.5*H,h.e+2.5*H);$('box').scrollIntoView({block:'start'})};
+function tick(){
+  const n=Date.now();if(!ready)return;setOrbs();
+  const hs=hoursIn(n,n+D),c=hs.find(h=>n>=h.s),x=hs.find(h=>h.s>n);
+  $('nexth').innerHTML=(c?'Now in <b>'+c.r+' hour</b> until '+clk(c.e)+': '+esc(evName(c))+'. ':'')+(x?'Next is <b>'+x.r+' hour</b> at '+clk(x.s)+', in '+span(x.s-n)+'.':'');
+  const[a,b]=orbs,p=bars[bars.length-1].c,who=cfg.anc==='utc',say=(r,T,V,S,name)=>{
+    $(T).textContent=name+' opening range';
+    if(!r){$(V).textContent='No data';$(S).textContent='';return}
+    if(r.wait){$(V).textContent='Opens at '+clk(r.a);$(S).textContent='In '+span(r.a-n);return}
+    $(V).textContent=usd(r.lo)+' to '+usd(r.hi);
+    $(S).textContent=r.forming?'Still forming until '+clk(r.end):usd(r.hi-r.lo)+' wide. '+(r.brk?'First 5-minute close outside: '+(r.brk.up?'above':'below')+', '+clk(r.brk.t)+'.':'No 5-minute close outside yet.')};
+  say(a,'nT','nV','nS',"Today's");say(b,'pT','pV','pS',"Yesterday's");
+  const pos=(r,w)=>p>r.hi?'above '+w:p<r.lo?'below '+w:'inside '+w;
+  if(a&&b&&!a.wait){
+    $('cV').textContent=a.lo>b.hi?'Higher, no overlap':a.hi<b.lo?'Lower, no overlap':a.hi<=b.hi&&a.lo>=b.lo?"Inside yesterday's":a.hi>=b.hi&&a.lo<=b.lo?"Covers yesterday's":a.hi>b.hi?'Higher, overlapping':'Lower, overlapping';
+    $('cS').textContent='Price is '+pos(a,"today's range")+' and '+pos(b,"yesterday's")+'. Today is '+((a.hi-a.lo)/(b.hi-b.lo)).toFixed(1)+' times as wide.';
+  }else{$('cV').textContent=b?'Price is '+pos(b,"yesterday's"):'';$('cS').textContent=''}
+  redraw();
+}
+let day=ymdStr(today()),beat=Date.now();
+setInterval(()=>{const n=Date.now();if(ready&&(n-lastMsg>25000||n-beat>15000)){lastMsg=n;load(true)}beat=n;tick();if(ymdStr(today())!==day)day=ymdStr(today())},1000);
+setInterval(table,30000);
+
+/* ---------- controls ---------- */
+function controls(){
+  $('tf').innerHTML=Object.keys(TF).map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===cfg.tf)+'">'+k+'</button>').join('');
+  $('pl').innerHTML=['Mars','Moon','Jupiter','Saturn','Sun','Venus','Mercury'].map(k=>'<button data-k="'+k+'" style="--c:var(--'+k+')" aria-pressed="'+cfg.pl.includes(k)+'">'+k+'</button>').join('');
+  $('len').value=cfg.len;$('anc').value=cfg.anc;
+}
+$('tf').onclick=e=>{const k=e.target.dataset.k;if(!k||k===cfg.tf)return;cfg.tf=k;save();controls();ready=false;bars=[];load()};
+$('pl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg.pl=cfg.pl.includes(k)?cfg.pl.filter(x=>x!==k):cfg.pl.concat(k);save();controls();table();tick()};
+const again=()=>{save();if(ready){tick();chart.priceScale('right').applyOptions({autoScale:true})}};
+$('len').onchange=e=>{cfg.len=+e.target.value;again()};$('anc').onchange=e=>{cfg.anc=e.target.value;again()};
+$('vToday').onclick=()=>ready&&viewToday();
+$('vTwo').onclick=()=>ready&&look(anchors()[1]-H,Date.now()+4*H);
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('box').requestFullscreen().catch(()=>{});
+controls();load();
+}
+</script>
+</body>
+</html>
