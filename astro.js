@@ -151,6 +151,9 @@ function skyDay(ymd){
   for(const x of fortunes(t0,e1))put(x.t,x.p+' exact with Fortuna',40,[x.p]);
   for(const x of angles(t0,e1))put(x.t,x.p+' '+x.n,x.n==='at its lowest'?14:20,[x.p]);
   for(const h of hrs)h.ev=ev.filter(e=>e.t>=h.s&&e.t<h.e).map(e=>({...e,w:e.w+(e.b.includes(h.r)?5:0)})).sort((a,b)=>b.w-a.w||a.t-b.t);
+  /* Quiet window: a Saturn hour with no exact aspect, sign change, station, Moon phase, US data or stock bell in it,
+     and no US data or stock bell in the hour before. Strongest when the Moon is void of course all the way through. */
+  for(const h of hrs){h.quiet=h.r==='Saturn'&&!h.ev.some(e=>e.w>=50)&&!ev.some(e=>e.w>=90&&e.t>=h.s-H&&e.t<h.s);h.voidMoon=R.voc.some(v=>v.s<=h.s&&v.e>=h.e)}
   return dayCache[key]=hrs;
 }
 

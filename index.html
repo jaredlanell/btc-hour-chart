@@ -32,10 +32,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 #pl button[aria-pressed=false]{opacity:.6}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
+#quiet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}#quiet h2{font-size:20px;margin:0 6px 0 0}
+#quiet button{text-align:left;padding:7px 14px;border-color:var(--Saturn);line-height:1.35;font-variant-numeric:tabular-nums}#quiet small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#quiet .on{background:color-mix(in srgb,var(--Saturn) 26%,var(--bg))}#quiet .on small{color:var(--ink)}
 #read{min-height:24px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0}#read b{color:var(--ink)}
 #box{background:var(--bg)}
 #chart{height:clamp(420px,58vh,820px);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
-#box:fullscreen{padding:14px;overflow:auto}#box:fullscreen #chart{height:calc(100vh - 150px)}
+#box:fullscreen{padding:14px;overflow:auto}#box:fullscreen #chart{height:calc(100vh - 230px)}
 #msg{position:absolute;inset:auto 0 44px;text-align:center;z-index:5;pointer-events:none;color:var(--mute);font-size:14px}
 .orb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 @media(max-width:820px){.orb{grid-template-columns:minmax(0,1fr)}}
@@ -55,6 +58,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 .up{color:var(--up)}.dn{color:var(--down)}
 .note{color:var(--mute);max-width:80ch;font-size:15px}
 @media(max-width:600px){td,th{padding:8px 5px;font-size:14px}td:nth-child(2){white-space:normal}}
+#mx{table-layout:fixed}#mx th:first-child{width:24%}#mx tbody tr{cursor:default}#mx tbody tr:not(.cur):hover{background:none}#mx td{white-space:normal}#mx small{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -72,14 +76,20 @@ td small{display:block;color:var(--mute);font-size:14px}
 <button id="sunb">Sunrise and sunset</button>
 <div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
 </div>
+<div id="quiet" role="group" aria-label="Quiet windows"></div>
 <div id="read"></div>
 <div id="chart"><div id="msg"></div></div>
 <div class="orb"><div class="n"><span id="nT"></span><b id="nV"></b><span id="nS"></span></div><div class="p"><span id="pT"></span><b id="pV"></b><span id="pS"></span></div><div><span>Today against yesterday</span><b id="cV"></b><span id="cS"></span></div></div>
 </div>
+<h2>Sunrise and sunset price action by sign</h2>
+<p class="note" id="mxnow"></p>
+<table id="mx"><thead><tr><th>Sign</th><th>Sunrise</th><th>Sunset</th></tr></thead><tbody></tbody></table>
+<p class="note">Use the Sun's sign for the month's tone and the Moon's sign for a daily read. When the Sun is in a sign, that sign is rising at sunrise and its opposite is rising at sunset, so the sunset column blends in the opposite sign. This matrix is built from each sign's traditional traits. It hasn't been tested against price.</p>
 <h2>Today's hours</h2>
 <table><thead><tr><th>Hour</th><th>Chicago time</th><th>What happens in it</th><th>BTC move</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="note">Click a row to jump to it on the chart. Each hour is named after its biggest event: US data and Fed news first, then the stock open and close, planet and Moon events, Fortuna, other market clocks, and last a planet rising, setting, or at its highest or lowest. The Lot of Fortune uses the day formula while the Sun is up and the night formula after sunset.</p>
 <p class="note">The gold pair of lines marks sunrise in Chicago: it begins at first light (civil dawn) and ends when the Sun comes up. The pink pair marks sunset: it begins when the Sun goes down and ends at last light (civil dusk).</p>
+<p class="note">Quiet windows are Saturn hours, traditionally slow, with no exact planet or Moon aspect, sign change, US data or stock bell in them, and no US data or stock bell in the hour before. They read as strongest when the Moon is void of course throughout. This is astrology tradition, not a measured forecast of calm. Click one to see it on the chart.</p>
 <p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
 <p class="note">All times are Chicago time, and planetary hours are worked out for Chicago’s sunrise and sunset, so they will differ where you are. Charts by <a href="https://www.tradingview.com/" style="color:inherit">TradingView Lightweight Charts</a>.</p>
 </main>
@@ -203,9 +213,10 @@ candles.attachPrimitive({attached(p){redraw=p.requestUpdate},paneViews:()=>views
 const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
 async function get(tf,end){const r=await fetch(REST+'&interval='+tf+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)throw Error('Binance answered '+r.status);return(await r.json()).map(row)}
 function fill(a){const s=step(),o=[];for(const b of a){while(o.length&&b.t-o[o.length-1].t>s)o.push({t:o[o.length-1].t+s});o.push(b)}return o}
-function future(){const l=bars[bars.length-1].t,s=step(),n=Math.min(1500,Math.ceil(16*H/s)),g=[];for(let i=1;i<=n;i++)g.push({time:cs(l+i*s)});ghost.setData(g)}
+function future(){const l=bars[bars.length-1].t,s=step(),n=Math.min(2600,Math.ceil(42*H/s)),g=[];for(let i=1;i<=n;i++)g.push({time:cs(l+i*s)});ghost.setData(g)}
 function put(){candles.setData(bars.map(cd));future()}
-function look(a,b){const s=step(),f=t=>(t-bars[0].t)/s-.5;ts.setVisibleLogicalRange({from:f(a),to:f(b)});chart.priceScale('right').applyOptions({autoScale:true})}
+/* the chart library always keeps the newest candles in view, so a stretch far ahead is shown from now on */
+function look(a,b){const s=step();a=Math.min(a,bars[bars.length-1].t-3*s);const f=t=>(t-bars[0].t)/s-.5;ts.setVisibleLogicalRange({from:f(a),to:f(b)});chart.priceScale('right').applyOptions({autoScale:true})}
 function viewToday(){const n=Date.now();if(cfg.tf==='1h')look(n-4*D,n+12*H);else if(cfg.tf==='1m')look(n-2.5*H,n+1.6*H);else look(n-6*H,n+5*H)}
 async function load(keep){
   const g=++gen;$('live').textContent='Loading';
@@ -243,14 +254,42 @@ chart.subscribeCrosshairMove(p=>{
   $('read').innerHTML='<b>'+new Date(t).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(t)+'</b>'+(b&&b.open!==undefined?' &nbsp;open '+usd(b.open)+', high '+usd(b.high)+', low '+usd(b.low)+', close '+usd(b.close):'')+(h?' &nbsp;<b>'+h.r+' hour:</b> '+esc(h.ev.slice(0,3).map(e=>e.n+' '+clk(e.t)).join(', ')||'no exact event'):'');
 });
 function move(h){const n=Date.now();if(h.s>n)return null;const f=t=>m5.get(Math.floor(t/(5*M))*5*M),a=f(h.s),b=h.e>n?[...m5.values()].reduce((x,y)=>y.t>x.t?y:x,{t:0}):f(h.e-1);return a&&b&&b.c?(b.c/a.o-1)*100:null}
+/* sign matrix: the rows the Sun and Moon are in now are marked */
+const MX=[['Fast, impulsive breakout; early spikes','Burst fades; price settles back toward balance'],
+['Slow, steady climb; support holds','Range breaks down or squeezes; stops get hit'],
+['Choppy, news-driven, quick flips both ways','One direction finally wins; overshoots on headlines'],
+['Emotional and defensive; dips bought near support','Tightens up; sellers cap price at resistance'],
+['Bold trend push; tests the highs','Showy move cools; sharp, odd reversals'],
+['Careful, small candles; respects levels','Precision slips; drifting and false signals'],
+['Balanced, two-sided; hovers around the middle','Balance snaps; sudden one-way push'],
+['Tight coil, then a violent move; stop hunts','Intensity drains; price bases and steadies'],
+['Optimistic gap or run; tends to overreach','Overreach gets questioned; whipsaws'],
+['Slow, disciplined grind; respects structure','Mood takes over; pullback to support'],
+['Erratic; surprise jumps against the trend','Attention returns to the leaders; late trend push'],
+['Foggy, low conviction; fakeouts','Clears up; price returns to clean levels']];
+const signAt=(b,t)=>Math.floor(lon(b,t)/30)%12;
+function matrix(){
+  const n=Date.now(),s=signAt('Sun',n),m=signAt('Moon',n),x=[0,1].flatMap(i=>sunDay(addDays(today(),i))).map(u=>({k:u.k,t:u.k==='rise'?u.e:u.s})).find(u=>u.t>n),xm=signAt('Moon',x.t),i=x.k==='rise'?0:1;
+  $('mx').tBodies[0].innerHTML=MX.map((r,j)=>'<tr class="'+(j===s||j===m?'cur':'')+'"><td>'+String.fromCodePoint(0x2648+j)+VS+' '+SIGNS[j]+(j===s?'<small>Sun is here</small>':'')+(j===m?'<small>Moon is here</small>':'')+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+  $('mxnow').innerHTML='Next is <b>'+(i?'sunset':'sunrise')+'</b> at '+clk(x.t)+'. Sun in '+SIGNS[s]+': '+MX[s][i].toLowerCase()+'. Moon in '+SIGNS[xm]+(xm===m?'':' by then')+': '+MX[xm][i].toLowerCase()+'.';
+}
+matrix();setInterval(matrix,30000);
 let listed=[];
 function table(){
   const n=Date.now(),d=today();listed=hoursOf(d).filter(h=>cfg.pl.includes(h.r));
   $('rows').innerHTML=listed.map((h,i)=>{const m=move(h),cur=n>=h.s&&n<h.e;return'<tr data-i="'+i+'" class="'+(cur?'cur':h.e<=n?'past':'')+'"><td style="color:var(--'+h.r+')">'+h.r+'</td><td>'+clk(h.s)+' to '+clk(h.e)+'</td><td>'+(h.ev.length?'<b>'+esc(h.ev[0].n)+'</b>, '+clk(h.ev[0].t)+(h.ev.length>1?'<small>'+esc(h.ev.slice(1,5).map(e=>e.n+' '+clk(e.t)).join(', '))+'</small>':''):'No exact event')+'</td><td>'+(m===null?'':'<span class="'+(m>=0?'up':'dn')+'">'+pct(m)+'</span>'+(cur?' so far':''))+'</td></tr>'}).join('')||'<tr><td colspan="4">'+(cfg.pl.length?'Working out the hours':'Turn on a planet above the chart')+'</td></tr>';
 }
+/* the quiet window running now, if any, and the next ones: three in all */
+let quiets=[],quietHtml='';
+function quiet(){
+  const n=Date.now(),d=today(),t=ymdStr(d);quiets=[-1,0,1,2].flatMap(i=>hoursOf(addDays(d,i))).filter(h=>h.quiet&&h.e>n).slice(0,3);
+  const h='<h2>Quiet windows</h2>'+(quiets.map((h,i)=>{const on=n>=h.s;return'<button data-i="'+i+'"'+(on?' class="on"':'')+'>'+(k=>k<=t?'':k===ymdStr(addDays(d,1))?'Tomorrow, ':new Date(h.s).toLocaleDateString('en-US',{timeZone:CT,weekday:'long'})+', ')(ymdStr(ymdOf(h.s,CT)))+clk(h.s)+' to '+clk(h.e)+'<small>'+(on?'Now, '+span(h.e-n)+' left':'In '+span(h.s-n))+(h.voidMoon?', strongest: Moon void':'')+'</small></button>'}).join('')||'<span>Working them out</span>');
+  if(h!==quietHtml)$('quiet').innerHTML=quietHtml=h;
+}
+$('quiet').onclick=e=>{const b=e.target.closest('button');if(!b||!ready)return;const h=quiets[b.dataset.i];look(h.s-2.5*H,h.e+2.5*H)};
 $('rows').onclick=e=>{const r=e.target.closest('tr[data-i]');if(!r||!ready)return;const h=listed[r.dataset.i];look(h.s-2.5*H,h.e+2.5*H);$('box').scrollIntoView({block:'start'})};
 function tick(){
-  const n=Date.now();if(!ready)return;setOrbs();
+  quiet();const n=Date.now();if(!ready)return;setOrbs();
   const hs=hoursIn(n,n+D),c=hs.find(h=>n>=h.s),x=hs.find(h=>h.s>n);
   $('nexth').innerHTML=(c?'Now in <b>'+c.r+' hour</b> until '+clk(c.e)+': '+esc(evName(c))+'. ':'')+(x?'Next is <b>'+x.r+' hour</b> at '+clk(x.s)+', in '+span(x.s-n)+'.':'');
   const[a,b]=orbs,p=bars[bars.length-1].c,who=cfg.anc==='utc',say=(r,T,V,S,name)=>{
