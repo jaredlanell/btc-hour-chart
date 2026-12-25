@@ -11,6 +11,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--band:light-dark(#1f2f9e,#141c5e);--line:light-dark(#dfe2f0,#28306e);--card:light-dark(#f2f3fa,#10174a);--up:light-dark(#0e9470,#35d1a0);--down:light-dark(#d33440,#ff6b73);--acc:#ff7a3d;--now:light-dark(#d9500f,#ff7a3d);--prev:light-dark(#2563c9,#6fa8ff);
 --rise:light-dark(#a06a00,#ffd34d);--set:light-dark(#b3246b,#ff8fc0);
+--m0:light-dark(#d615b0,#ff5be0);--m1:light-dark(#0086c4,#38c8ff);--m2:light-dark(#4f8a00,#b4ee3a);--m3:light-dark(#5636e8,#a292ff);
 --Sun:light-dark(#a87400,#f2c14b);--Moon:light-dark(#4f7393,#b9d3ea);--Mercury:light-dark(#0b7f8c,#5fd0da);--Venus:light-dark(#b0418a,#f29ad2);--Mars:light-dark(#c22f2f,#ff7d6e);--Jupiter:light-dark(#7a3fd1,#c09bff);--Saturn:light-dark(#77603a,#cdb58a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -25,11 +26,11 @@ h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:26px;margin:32px 0 8px}
 #nexth{font-size:17px;max-width:62ch;color:#dfe3ff}#nexth b{color:#fff}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
 .ctl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-button,select{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 10px;cursor:pointer}
-button:hover,select:hover{border-color:var(--mute)}
+button,select,input{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 10px;cursor:pointer}
+button:hover,select:hover,input:hover{border-color:var(--mute)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#pl button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,var(--bg));color:var(--ink);border-color:var(--c)}
-#pl button[aria-pressed=false]{opacity:.6}
+#pl button[aria-pressed=true],#mas button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,var(--bg));color:var(--ink);border-color:var(--c)}
+#pl button[aria-pressed=false],#mas button[aria-pressed=false]{opacity:.6}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
 #quiet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}#quiet h2{font-size:20px;margin:0 6px 0 0}
@@ -37,9 +38,14 @@ label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
 #quiet .on{background:color-mix(in srgb,var(--Saturn) 26%,var(--bg))}#quiet .on small{color:var(--ink)}
 #read{min-height:24px;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0}#read b{color:var(--ink)}
 #box{background:var(--bg)}
-#chart{height:clamp(420px,58vh,820px);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
-#box:fullscreen{padding:14px;overflow:auto}#box:fullscreen #chart{height:calc(100vh - 230px)}
-#msg{position:absolute;inset:auto 0 44px;text-align:center;z-index:5;pointer-events:none;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+#mas{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 6px}#mas>span{display:flex;gap:4px}
+#mas button{text-align:left;font-variant-numeric:tabular-nums}#mas i{display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:7px}#mas b{font-weight:400;margin-left:6px}
+#mas input{width:68px;cursor:text}
+#drag{position:absolute;inset:0;z-index:6;cursor:crosshair;touch-action:none}#drag i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 22%,transparent);border:solid var(--acc);border-width:0 2px}
+#chart{height:calc(clamp(420px,58vh,820px) + var(--subs,0)*80px);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+#box:fullscreen{padding:14px;overflow:auto;display:flex;flex-direction:column}#box:fullscreen>*{flex:none}#box:fullscreen #chart{flex:1 1 0;min-height:360px}
+#msg{position:absolute;inset:auto 0;text-align:center;z-index:5;pointer-events:none;color:var(--mute);font-size:14px}
 .orb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 @media(max-width:820px){.orb{grid-template-columns:minmax(0,1fr)}}
 .orb div{background:var(--card);border-radius:10px;padding:12px 16px}
@@ -75,10 +81,13 @@ td small{display:block;color:var(--mute);font-size:14px}
 <label>from <select id="anc"><option value="ny">8:30 am Chicago</option><option value="utc">UTC midnight</option></select></label>
 <button id="sunb">Sunrise and sunset</button>
 <div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
+<div role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zDrag" aria-pressed="false" title="Then drag across the chart">Drag to zoom</button><button id="zReset">Reset</button></div>
+<div id="ind" role="group" aria-label="Indicators"><button data-k="rsi">RSI</button><button data-k="macd">MACD</button><button data-k="ma">MA</button></div>
 </div>
 <div id="quiet" role="group" aria-label="Quiet windows"></div>
+<div id="mas" role="group" aria-label="Moving averages" hidden></div>
 <div id="read"></div>
-<div id="chart"><div id="msg"></div></div>
+<div id="chart"><div id="msg"></div><div id="drag" hidden><i hidden></i></div></div>
 <div class="orb"><div class="n"><span id="nT"></span><b id="nV"></b><span id="nS"></span></div><div class="p"><span id="pT"></span><b id="pV"></b><span id="pS"></span></div><div><span>Today against yesterday</span><b id="cV"></b><span id="cS"></span></div></div>
 </div>
 <h2>Sunrise and sunset price action by sign</h2>
@@ -90,18 +99,21 @@ td small{display:block;color:var(--mute);font-size:14px}
 <p class="note">Click a row to jump to it on the chart. Each hour is named after its biggest event: US data and Fed news first, then the stock open and close, planet and Moon events, Fortuna, other market clocks, and last a planet rising, setting, or at its highest or lowest. The Lot of Fortune uses the day formula while the Sun is up and the night formula after sunset.</p>
 <p class="note">The gold pair of lines marks sunrise in Chicago: it begins at first light (civil dawn) and ends when the Sun comes up. The pink pair marks sunset: it begins when the Sun goes down and ends at last light (civil dusk).</p>
 <p class="note">Quiet windows are Saturn hours, traditionally slow, with no exact planet or Moon aspect, sign change, US data or stock bell in them, and no US data or stock bell in the hour before. They read as strongest when the Moon is void of course throughout. This is astrology tradition, not a measured forecast of calm. Click one to see it on the chart.</p>
+<p class="note">RSI uses 14 candles and MACD uses 12, 26 and 9. They and the moving averages are worked out from the candle size you picked, and the newest value moves until its candle closes. Scroll or pinch to zoom, and drag the chart to move it.</p>
 <p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
 <p class="note">All times are Chicago time, and planetary hours are worked out for Chicago’s sunrise and sunset, so they will differ where you are. Charts by <a href="https://www.tradingview.com/" style="color:inherit">TradingView Lightweight Charts</a>.</p>
 </main>
-<script src="lib/lightweight-charts.js"></script>
+<script src="lib/lightweight-charts-5.4.0.js"></script>
 <script src="lib/astronomy.js"></script>
 <script src="astro.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
 const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
-let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true};
+let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true,rsi:false,macd:false,ma:false,mas:null};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
+const MA0=[[9,'EMA'],[21,'EMA'],[50,'SMA'],[200,'SMA']],MAX=400;
+cfg.mas=MA0.map(([n,k],i)=>{const o=(cfg.mas||[])[i]||{};return{on:o.on!==false,n:o.n>=2&&o.n<=MAX?Math.round(o.n):n,k:o.k==='SMA'||o.k==='EMA'?o.k:k}});
 const save=()=>{try{localStorage.setItem('btchour.cfg',JSON.stringify(cfg))}catch(e){}};
 const clk=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:CT,hour:'numeric',minute:'2-digit'}).replace(' AM',' am').replace(' PM',' pm');
 const usd=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
@@ -110,19 +122,21 @@ const span=ms=>{const m=Math.max(1,Math.ceil(ms/M));return m>=60?Math.floor(m/60
 const OFF=offset(Date.now(),CT);              /* chart axis runs on Chicago time */
 const cs=t=>(t+OFF)/1000,un=s=>s*1000-OFF;
 const col=n=>{const p=$('msg'),o=p.style.color;p.style.color='var(--'+n+')';const c=getComputedStyle(p).color;p.style.color=o;return c};
-let C={};const colors=()=>{for(const n of ['bg','ink','mute','line','up','down','now','prev','rise','set',...CH])C[n]=col(n)};colors();
+let C={};const colors=()=>{for(const n of ['bg','ink','mute','line','up','down','now','prev','rise','set','m0','m1','m2','m3',...CH])C[n]=col(n)};colors();
 
 /* ---------- chart ---------- */
 const LC=LightweightCharts;
-const chart=LC.createChart($('chart'),{autoSize:true,crosshair:{mode:0},rightPriceScale:{scaleMargins:{top:.24,bottom:.06}},localization:{timeFormatter:s=>new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(un(s))},timeScale:{tickMarkFormatter:(s,k)=>k<3?new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,month:'short',day:'numeric'}):clk(un(s)).replace(':00',''),timeVisible:true,secondsVisible:false,minBarSpacing:1}});
-const candles=chart.addCandlestickSeries({priceFormat:{type:'price',precision:0,minMove:1}});
-const ghost=chart.addLineSeries({priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+const chart=LC.createChart($('chart'),{autoSize:true,crosshair:{mode:0},hoveredSeriesOnTop:false,rightPriceScale:{scaleMargins:{top:.24,bottom:.06}},localization:{timeFormatter:s=>new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(un(s))},timeScale:{tickMarkFormatter:(s,k)=>k<3?new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,month:'short',day:'numeric'}):clk(un(s)).replace(':00',''),timeVisible:true,secondsVisible:false,minBarSpacing:1}});
+const candles=chart.addSeries(LC.CandlestickSeries,{priceFormat:{type:'price',precision:0,minMove:1}});
+const ghost=chart.addSeries(LC.LineSeries,{priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 const ts=chart.timeScale();
 function theme(){colors();
-  chart.applyOptions({layout:{background:{color:C.bg},textColor:C.mute,fontFamily:'Figtree, system-ui, sans-serif',fontSize:13},grid:{vertLines:{visible:false},horzLines:{color:C.line}},rightPriceScale:{borderColor:C.line},timeScale:{borderColor:C.line}});
+  chart.applyOptions({layout:{background:{color:C.bg},textColor:C.mute,panes:{separatorColor:C.line,separatorHoverColor:C.mute},fontFamily:'Figtree, system-ui, sans-serif',fontSize:13},grid:{vertLines:{visible:false},horzLines:{color:C.line}},rightPriceScale:{borderColor:C.line},timeScale:{borderColor:C.line}});
   candles.applyOptions({upColor:C.up,downColor:C.down,wickUpColor:C.up,wickDownColor:C.down,borderVisible:false})}
-theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();buildMa();buildSub()});
 
+/* pre: older candles held back so averages are already right at the left edge */
+let pre=null;
 let bars=[],m5=new Map(),gen=0,ws,lastMsg=0,ready=false,loadingOld=false,noOlder=false;
 const step=()=>TF[cfg.tf]*M;
 const X=t=>{if(!bars.length)return null;const l=(t-bars[0].t)/step()-.5,i=Math.floor(l),a=ts.logicalToCoordinate(i),b=ts.logicalToCoordinate(i+1);return a===null||b===null?null:a+(b-a)*(l-i)};
@@ -157,7 +171,7 @@ function wrap(c,s,w){const out=[];let l='';for(const x of s.split(' ')){const n=
 function visible(w){const r=ts.getVisibleLogicalRange();if(!r||!bars.length)return null;return[bars[0].t+(r.from)*step(),bars[0].t+(r.to+1)*step()]}
 function back(c,W,Ht){
   const v=visible(W);if(!v)return;const per=X(v[0]+H)-X(v[0]);
-  $('msg').textContent=per*.7<7?'Zoom in to see the planetary hours':'';
+  $('msg').style.top=Ht-30+'px';$('msg').textContent=per*.7<7?'Zoom in to see the planetary hours':'';
   if(per*.7>=7)for(const h of hoursIn(...v)){const a=X(h.s),b=X(h.e);c.globalAlpha=.1;c.fillStyle=C[h.r];c.fillRect(a,0,b-a,Ht)}
   const box=(r,k,end)=>{if(!r||r.wait)return;const a=X(r.a),m=X(Math.min(r.end,end)),b=X(end),y=candles.priceToCoordinate(r.hi),z=candles.priceToCoordinate(r.lo);if(y===null||z===null)return;
     c.fillStyle=C[k];c.globalAlpha=.1;c.fillRect(a,y,b-a,z-y);c.globalAlpha=.24;c.fillRect(a,y,m-a,z-y);
@@ -207,49 +221,97 @@ function front(c,W,Ht){
 const view=(z,f)=>({zOrder:()=>z,renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:c,mediaSize:s})=>{c.save();f(c,s.width,s.height);c.restore()})})});
 const views=[view('bottom',back),view('top',front)];
 candles.attachPrimitive({attached(p){redraw=p.requestUpdate},paneViews:()=>views,updateAllViews(){},
-  autoscaleInfo(){const r=orbs.filter(x=>x&&!x.wait);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
+  autoscaleInfo(i,j){if(!bars.length)return null;const e=anchors()[0]+D,t0=bars[0].t+i*step(),t1=bars[0].t+(j+1)*step(),r=orbs.filter(x=>x&&!x.wait&&t0<e&&t1>x.a);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
 
 /* ---------- data ---------- */
 const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
 async function get(tf,end){const r=await fetch(REST+'&interval='+tf+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)throw Error('Binance answered '+r.status);return(await r.json()).map(row)}
 function fill(a){const s=step(),o=[];for(const b of a){while(o.length&&b.t-o[o.length-1].t>s)o.push({t:o[o.length-1].t+s});o.push(b)}return o}
 function future(){const l=bars[bars.length-1].t,s=step(),n=Math.min(2600,Math.ceil(42*H/s)),g=[];for(let i=1;i<=n;i++)g.push({time:cs(l+i*s)});ghost.setData(g)}
-function put(){candles.setData(bars.map(cd));future()}
+function put(){candles.setData(bars.map(cd));future();indic(true)}
 /* the chart library always keeps the newest candles in view, so a stretch far ahead is shown from now on */
 function look(a,b){const s=step();a=Math.min(a,bars[bars.length-1].t-3*s);const f=t=>(t-bars[0].t)/s-.5;ts.setVisibleLogicalRange({from:f(a),to:f(b)});chart.priceScale('right').applyOptions({autoScale:true})}
-function viewToday(){const n=Date.now();if(cfg.tf==='1h')look(n-4*D,n+12*H);else if(cfg.tf==='1m')look(n-2.5*H,n+1.6*H);else look(n-6*H,n+5*H)}
+let home=viewToday;
+function viewToday(){home=viewToday;const n=Date.now();if(cfg.tf==='1h')look(n-4*D,n+12*H);else if(cfg.tf==='1m')look(n-2.5*H,n+1.6*H);else look(n-6*H,n+5*H)}
 async function load(keep){
   const g=++gen;$('live').textContent='Loading';
   try{
-    const[a,b]=await Promise.all([get(cfg.tf),get('5m')]);if(g!==gen)return;
+    let[a,b]=await Promise.all([get(cfg.tf),get('5m')]);if(g!==gen)return;
+    /* after a long sleep, fetch what was missed; if it is too much, start fresh */
+    if(keep&&bars.length){const l=bars[bars.length-1].t+step();for(let i=0;i<5&&a[0].t>l;i++){a=(await get(cfg.tf,a[0].t-1)).concat(a);if(g!==gen)return}if(a[0].t>l)keep=false}
     let old=[];if(cfg.tf==='1m'&&!keep)old=[].concat(...await Promise.all([2,1].map(i=>get('1m',a[0].t-1-(i-1)*1000*M))));if(g!==gen)return;
     const r=keep&&ts.getVisibleLogicalRange();
-    if(keep&&bars.length){const m=new Map(bars.map(x=>[x.t,x]));for(const x of a)m.set(x.t,x);bars=fill([...m.values()].filter(x=>x.o!==undefined).sort((x,y)=>x.t-y.t))}else{bars=fill(old.concat(a));noOlder=false}
-    m5=new Map(b.map(x=>[x.t,x]));setOrbs();put();ready=true;if(r)ts.setVisibleLogicalRange(r);else viewToday();
+    if(keep&&bars.length){const m=new Map(bars.map(x=>[x.t,x]));for(const x of a)m.set(x.t,x);bars=fill([...m.values()].filter(x=>x.o!==undefined).sort((x,y)=>x.t-y.t))}else{bars=fill(old.concat(a));pre=null;noOlder=false}
+    m5=new Map(b.map(x=>[x.t,x]));setOrbs();put();ready=true;if(r)ts.setVisibleLogicalRange(r);else viewToday();if(!pre)reserve(g);
     $('price').textContent='$'+usd(bars[bars.length-1].c);$('live').textContent='Connecting';tick();table();connect(g);
   }catch(e){if(g===gen){$('live').textContent='Can’t reach prices, trying again';setTimeout(()=>g===gen&&load(keep),5000)}}
 }
+async function reserve(g){try{const a=await get(cfg.tf,bars[0].t-1);if(g===gen){pre=a;noOlder=!a.length;indic(true)}}catch(e){setTimeout(()=>g===gen&&reserve(g),5000)}}
 function connect(g){
   if(ws){ws.onclose=ws.onmessage=null;ws.close()}
   const w=ws=new WebSocket(WS+[...new Set([cfg.tf,'5m'])].map(x=>'btcusdt@kline_'+x).join('/'));lastMsg=Date.now();
   w.onmessage=e=>{if(g!==gen)return;lastMsg=Date.now();const k=JSON.parse(e.data).data.k,b={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c};
     if(k.i==='5m')m5.set(b.t,b);
     if(k.i===cfg.tf){const l=bars[bars.length-1];if(b.t===l.t)bars[bars.length-1]=b;else if(b.t===l.t+step())bars.push(b);else if(b.t>l.t)return load(true);else return;
-      candles.update(cd(b));if(b.t!==l.t)future()}
+      candles.update(cd(b));if(b.t!==l.t)future();indic()}
     setOrbs();$('price').textContent='$'+usd(b.c);$('live').textContent='Live, Binance';document.title='$'+usd(b.c)+' BTC hour chart'};
   w.onclose=()=>{if(g===gen){$('live').textContent='Reconnecting';setTimeout(()=>g===gen&&load(true),3000)}};
 }
 /* scroll left for older candles */
 ts.subscribeVisibleLogicalRangeChange(async r=>{
-  if(!r||r.from>15||loadingOld||noOlder||!ready)return;loadingOld=true;const g=gen;
-  try{const a=await get(cfg.tf,bars[0].t-1);if(g===gen){if(!a.length)noOlder=true;else{const n=bars.length;bars=fill(a.concat(bars));const add=bars.length-n,v=ts.getVisibleLogicalRange();put();ts.setVisibleLogicalRange({from:v.from+add,to:v.to+add})}}}catch(e){}
+  if(!r||r.from>15||loadingOld||noOlder||!ready||!pre)return;loadingOld=true;const g=gen;
+  try{const a=await get(cfg.tf,pre[0].t-1);if(g===gen){{const n=bars.length;bars=fill(pre.concat(bars));pre=a;noOlder=!a.length;const add=bars.length-n,v=ts.getVisibleLogicalRange();put();ts.setVisibleLogicalRange({from:v.from+add,to:v.to+add})}}}catch(e){}
   setTimeout(()=>loadingOld=false,400);
 });
+
+/* ---------- indicators, from the candles of the chosen size ---------- */
+const sma=(v,n)=>{let s=0;return v.map((x,i)=>{s+=x-(i>=n?v[i-n]:0);return i>=n-1?s/n:undefined})};
+const ema=(v,n)=>{let e,s=0;return v.map((x,i)=>{if(i<n){s+=x;return i===n-1?e=s/n:undefined}return e+=(x-e)*2/(n+1)})};
+const rsi=(v,n)=>{let u=0,d=0;return v.map((x,i)=>{if(!i)return;const c=x-v[i-1],a=Math.max(c,0),b=Math.max(-c,0);if(i<=n){u+=a/n;d+=b/n;if(i<n)return}else{u=(u*(n-1)+a)/n;d=(d*(n-1)+b)/n}return u+d?100*u/(u+d):50})};
+const macd=v=>{const a=ema(v,12),b=ema(v,26),m=v.map((_,i)=>b[i]===undefined?undefined:a[i]-b[i]),k=m.findIndex(x=>x!==undefined);if(k<0)return[m,m,m];const g=Array(k).concat(ema(m.slice(k),9));return[m,g,m.map((x,i)=>g[i]===undefined?undefined:x-g[i])]};
+let ser={},val={},at=null;
+const spot=()=>at!==null&&bars[at]&&bars[at].o!==undefined?at:bars.length-1;
+function indic(all){
+  if(!bars.length||!Object.keys(ser).length)return;
+  const v=[],ix=[];if(pre){for(const b of pre)v.push(b.c),ix.push(-1);bars.forEach((b,i)=>{if(b.o!==undefined)v.push(b.c),ix.push(i)})}
+  const out={};cfg.mas.forEach((m,i)=>{if(ser['m'+i])out['m'+i]=(m.k==='EMA'?ema:sma)(v,m.n)});
+  if(ser.rsi)out.rsi=rsi(v,14);if(ser.macd)[out.macd,out.sig,out.hist]=macd(v);
+  for(const k in out){const a=val[k]=Array(bars.length);out[k].forEach((x,i)=>{if(ix[i]>=0)a[ix[i]]=x});
+    const p=i=>a[i]===undefined?{time:cs(bars[i].t)}:k==='hist'?{time:cs(bars[i].t),value:a[i],color:a[i]<0?C.down:C.up}:{time:cs(bars[i].t),value:a[i]};
+    if(all)ser[k].setData(bars.map((_,i)=>p(i)));else ser[k].update(p(bars.length-1))}
+  legend();
+}
+function legend(){cfg.mas.forEach((m,i)=>{const e=$('mv'+i),x=ser['m'+i]&&val['m'+i]&&val['m'+i][spot()];if(e)e.textContent=x===undefined||x===false?'':usd(x)})}
+const drop=ks=>{for(const k of ks)if(ser[k]){chart.removeSeries(ser[k]);delete ser[k];delete val[k]}};
+const LINE={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false};
+function buildMa(){drop(['m0','m1','m2','m3']);if(cfg.ma)cfg.mas.forEach((m,i)=>{if(m.on)ser['m'+i]=chart.addSeries(LC.LineSeries,{...LINE,color:C['m'+i],lineWidth:i===3?3:2})});indic(true);legend()}
+/* under the price: the hour bands carried down, and a name with the values */
+const under=names=>{const vs=[view('bottom',(c,W,Ht)=>{const v=visible(W);if(!v||(X(v[0]+H)-X(v[0]))*.7<7)return;c.globalAlpha=.1;for(const h of hoursIn(...v)){c.fillStyle=C[h.r];c.fillRect(X(h.s),0,X(h.e)-X(h.s),Ht)}}),
+  view('top',c=>{c.font='700 13px Figtree, sans-serif';c.textBaseline='top';let x=8;for(const[k,n,q]of names){const y=val[k]&&val[k][spot()],s=n+(y===undefined?'':' '+y.toFixed(1)),w=c.measureText(s).width;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,5,w+8,18);c.globalAlpha=1;c.fillStyle=C[q]||(y<0?C.down:C.up);c.fillText(s,x,7);x+=w+14}})];
+  return{paneViews:()=>vs,updateAllViews(){}}};
+function buildSub(){
+  drop(['rsi','hist','macd','sig']);const F={priceFormat:{type:'price',precision:1,minMove:.1}},add=(T,o,p)=>chart.addSeries(T,{...LINE,...F,...o},p);
+  if(cfg.rsi){const p=chart.panes().length;ser.rsi=add(LC.LineSeries,{color:C.m3,lineWidth:2,priceFormat:{type:'price',precision:0,minMove:1},autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})},p);
+    for(const y of [30,70])ser.rsi.createPriceLine({price:y,color:C.mute,lineWidth:1,lineStyle:2,axisLabelVisible:true});ser.rsi.attachPrimitive(under([['rsi','RSI 14','m3']]))}
+  if(cfg.macd){const p=chart.panes().length;ser.hist=add(LC.HistogramSeries,{base:0},p);ser.macd=add(LC.LineSeries,{color:C.prev,lineWidth:2},p);ser.sig=add(LC.LineSeries,{color:C.now,lineWidth:2},p);
+    ser.macd.attachPrimitive(under([['macd','MACD 12, 26','prev'],['sig','Signal 9','now'],['hist','Histogram']]))}
+  $('chart').style.setProperty('--subs',cfg.rsi+cfg.macd);sizes();indic(true);
+}
+function sizes(){chart.panes().forEach((p,i)=>{p.setStretchFactor(i?1:3);if(i)p.priceScale('right').applyOptions({scaleMargins:i===1&&cfg.rsi?{top:.06,bottom:.06}:{top:.2,bottom:.08},borderColor:C.line})})}
+
+/* ---------- zoom ---------- */
+const bar=x=>{const a=ts.logicalToCoordinate(0);return(x-a)/(ts.logicalToCoordinate(1)-a)};   /* pixels to candle number */
+function zoom(f,x){
+  if(!ready)return;const w=ts.width(),a=bar(0),b=bar(w),m=x===undefined?(a+b)/2:bar(x),n=Math.min(Math.max((b-a)*f,5),w),k=(m-a)/(b-a);
+  show(m-k*n,m+(1-k)*n);
+}
+function show(a,b){const o=Math.max(0,a-(bars.length-3));ts.setVisibleLogicalRange({from:a-o+.5,to:b-o-.5})}
 
 /* ---------- words around the chart ---------- */
 function esc(s){return String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}
 chart.subscribeCrosshairMove(p=>{
-  if(p.time===undefined){$('read').textContent='';return}
+  at=p.logical===undefined||!p.point?null:Math.round(p.logical);legend();
+  if(p.time===undefined||!bars.length){$('read').textContent='';return}
   const t=un(p.time),b=p.seriesData.get(candles),mid=t+step()/2,h=hoursIn(mid,mid+1)[0];
   $('read').innerHTML='<b>'+new Date(t).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(t)+'</b>'+(b&&b.open!==undefined?' &nbsp;open '+usd(b.open)+', high '+usd(b.high)+', low '+usd(b.low)+', close '+usd(b.close):'')+(h?' &nbsp;<b>'+h.r+' hour:</b> '+esc(h.ev.slice(0,3).map(e=>e.n+' '+clk(e.t)).join(', ')||'no exact event'):'');
 });
@@ -314,17 +376,39 @@ setInterval(table,30000);
 function controls(){
   $('tf').innerHTML=Object.keys(TF).map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===cfg.tf)+'">'+k+'</button>').join('');
   $('pl').innerHTML=['Mars','Moon','Jupiter','Saturn','Sun','Venus','Mercury'].map(k=>'<button data-k="'+k+'" style="--c:var(--'+k+')" aria-pressed="'+cfg.pl.includes(k)+'">'+k+'</button>').join('');
-  $('sunb').setAttribute('aria-pressed',cfg.sun);$('len').value=cfg.len;$('anc').value=cfg.anc;
+  $('sunb').setAttribute('aria-pressed',cfg.sun);for(const b of $('ind').children)b.setAttribute('aria-pressed',cfg[b.dataset.k]);
+  $('mas').hidden=!cfg.ma;$('mas').innerHTML=cfg.mas.map((m,i)=>'<span style="--c:var(--m'+i+')" data-i="'+i+'"><button aria-pressed="'+m.on+'"><i></i><span>'+m.n+' '+m.k+'</span><b id="mv'+i+'"></b></button><input type="number" min="2" max="'+MAX+'" value="'+m.n+'" aria-label="Period of average '+(i+1)+'"><select aria-label="Type of average '+(i+1)+'">'+['SMA','EMA'].map(k=>'<option'+(k===m.k?' selected':'')+'>'+k+'</option>').join('')+'</select></span>').join('');legend();$('len').value=cfg.len;$('anc').value=cfg.anc;
 }
 $('tf').onclick=e=>{const k=e.target.dataset.k;if(!k||k===cfg.tf)return;cfg.tf=k;save();controls();ready=false;bars=[];load()};
 $('pl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg.pl=cfg.pl.includes(k)?cfg.pl.filter(x=>x!==k):cfg.pl.concat(k);save();controls();table();tick()};
 $('sunb').onclick=()=>{cfg.sun=!cfg.sun;save();controls();redraw()};
 const again=()=>{save();if(ready){tick();chart.priceScale('right').applyOptions({autoScale:true})}};
 $('len').onchange=e=>{cfg.len=+e.target.value;again()};$('anc').onchange=e=>{cfg.anc=e.target.value;again()};
+$('ind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];save();controls();if(k==='ma')buildMa();else buildSub()};
+const maOf=e=>{const s=e.target.closest('[data-i]');return s&&cfg.mas[s.dataset.i]};
+$('mas').onclick=e=>{const m=e.target.closest('button')&&maOf(e);if(!m)return;m.on=!m.on;e.target.closest('button').setAttribute('aria-pressed',m.on);save();buildMa()};
+$('mas').oninput=e=>{const m=maOf(e),t=e.target;if(!m)return;if(t.tagName==='SELECT')m.k=t.value;else{const n=Math.round(+t.value);if(!(n>=2&&n<=MAX))return;m.n=n}t.parentNode.querySelector('button span').textContent=m.n+' '+m.k;save();indic(true)};
+$('mas').onchange=e=>{const m=maOf(e);if(m&&e.target.tagName==='INPUT')e.target.value=m.n};
+const viewTwo=()=>{home=viewTwo;look(anchors()[1]-H,Date.now()+4*H)};
 $('vToday').onclick=()=>ready&&viewToday();
-$('vTwo').onclick=()=>ready&&look(anchors()[1]-H,Date.now()+4*H);
+$('vTwo').onclick=()=>ready&&viewTwo();
+$('zIn').onclick=()=>zoom(.6);$('zOut').onclick=()=>zoom(1/.6);$('zReset').onclick=()=>{if(ready){dragging(false);home();sizes()}};
+/* trackpad pinch arrives as a wheel event with ctrl held */
+$('chart').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();e.stopPropagation();zoom(Math.exp(Math.max(-50,Math.min(50,e.deltaY))*.01),e.clientX-$('chart').getBoundingClientRect().left)},{capture:true,passive:false});
+/* drag to zoom: one drag, then the chart pans again */
+const pad=$('drag'),mark=pad.firstChild;let x0=null;
+const dragging=on=>{pad.hidden=!on;mark.hidden=true;x0=null;$('zDrag').setAttribute('aria-pressed',on)};
+const px=e=>Math.max(0,Math.min(ts.width(),e.clientX-pad.getBoundingClientRect().left));
+$('zDrag').onclick=()=>dragging(pad.hidden);
+pad.onpointerdown=e=>{if(e.button)return;pad.setPointerCapture(e.pointerId);x0=px(e);mark.hidden=false;mark.style.left=x0+'px';mark.style.width=0};
+pad.onpointermove=e=>{if(x0===null)return;const x=px(e);mark.style.left=Math.min(x,x0)+'px';mark.style.width=Math.abs(x-x0)+'px'};
+pad.onpointerup=e=>{if(x0===null)return;const x=px(e),p=Math.min(x,x0),q=Math.max(x,x0);if(q-p<8||!ready){x0=null;mark.hidden=true;return}
+  let a=bar(p),b=bar(q);if(b-a<5){const m=(a+b)/2;a=m-2.5;b=m+2.5}
+  dragging(false);if(a>bars.length-3)a=bars.length-3;show(a,b);chart.priceScale('right').applyOptions({autoScale:true})};
+pad.onpointercancel=()=>{x0=null;mark.hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pad.hidden)dragging(false)});
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('box').requestFullscreen().catch(()=>{});
-controls();load();
+controls();buildMa();buildSub();load();
 }
 </script>
 </body>
