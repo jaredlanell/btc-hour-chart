@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moon sign matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&family=Noto+Sans+Symbols:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0f33);--ink:light-dark(#121640,#eef0ff);--mute:light-dark(#50567c,#a9b0d8);--line:light-dark(#dfe2f0,#28306e);--now:light-dark(#ffefcb,#2b2f63);--dot:light-dark(#d9500f,#ff7a3d);--band:light-dark(#141c5e,#141c5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}header>*,main>*{max-width:1240px;margin-left:auto;margin-right:auto}
+header{background:var(--band);color:#fff;padding-top:18px;padding-bottom:30px}main{padding-top:26px;padding-bottom:56px}
+.sib{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:22px;font-size:14px;color:#c9d0ff;font-weight:600}.sib a{color:inherit;text-underline-offset:3px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}h2{font-size:27px}
+h1{font-size:19px;color:#c9d0ff}
+.g{font-family:"Noto Sans Symbols","Apple Symbols","Segoe UI Symbol",sans-serif;font-weight:500;line-height:1}
+#hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 30px;align-items:center;margin-top:12px}
+#hero>.g{font-size:clamp(84px,13vw,150px);color:#ffc94d}
+#hero strong{display:block;font:600 clamp(36px,5.4vw,52px)/1.05 Fraunces,Georgia,serif}#hero p{margin:8px 0 0;font-size:19px;max-width:46ch}
+.cd{text-align:right;font-variant-numeric:tabular-nums}.cd b{display:block;font-size:clamp(30px,4vw,42px);line-height:1.15}.cd b.hot{color:#ff9a94}.cd span{color:#dfe3ff;font-size:15px}
+@media(max-width:800px){#hero{grid-template-columns:auto minmax(0,1fr)}.cd{grid-column:1/-1;text-align:left}}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 30px;margin:22px 0 0}dt{font-size:14px;color:#c9d0ff}dd{margin:2px 0 0;font-weight:600;font-size:17px}@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}}
+#bar{position:relative;height:16px;border-radius:8px;background:#ffffff2e;margin-top:26px;overflow:hidden}#bar i{position:absolute;top:0;bottom:0}#bar .f{left:0;background:#ffc94d}#bar .v{right:0;background:repeating-linear-gradient(135deg,#ff9a5c 0 5px,#a8451a 5px 10px)}
+#cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:14px;color:#dfe3ff;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+button{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);min-height:44px;padding:0 15px;cursor:pointer}button:first-child{border-radius:9px 0 0 9px}button:last-child{border-radius:0 9px 9px 0;border-left:0}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--mute);font-size:14px;padding:8px 10px;border-bottom:2px solid var(--ink)}td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.s{display:flex;gap:11px}.s .g{font-size:27px;width:30px;flex:none}.s b{font-size:18px;line-height:1.25}small{display:block;font-size:13.5px;color:var(--mute)}
+tr.on td{background:var(--now)}.o{white-space:nowrap;color:var(--dot);font-size:17px;letter-spacing:2px}
+td.w{font-variant-numeric:tabular-nums}@media(min-width:801px){td.w{white-space:nowrap;font-size:14.5px}}
+.n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 34px;margin-top:30px}.n p{margin:0;font-size:15px}@media(max-width:800px){.n{grid-template-columns:minmax(0,1fr)}
+thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}tr.on{background:var(--now);margin:0 -10px;padding:12px 10px}tr.on td{background:none}td{display:grid;grid-template-columns:104px minmax(0,1fr);border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--mute);font-size:14px}td.k{display:block;padding-bottom:6px}td.k::before{display:none}}
+</style></head><body>
+<header><nav class="sib" aria-label="Other pages"><a href="market-briefing.html">Market briefing</a><a href="market-astro-clock.html">Market astro clock</a><a href="trading-numbers.html">Trading numbers</a><a href="bradley-siderograph.html">Bradley siderograph</a><a href="astro-degrees-desk.html">Astro degrees desk</a><a href="./">BTC hour chart</a><a href="sun-clock.html">Sun clock</a><a href="fib.html">BTC Fib Progression</a><span aria-current="page">Moon sign matrix</span></nav>
+<h1>Moon sign price action matrix</h1><div id="hero"><p>Working out where the Moon is…</p></div><dl id="read"></dl><div id="bar" hidden></div><div id="cap"></div></header>
+<main><div class="row"><h2>All 12 signs</h2><div id="ord" role="group" aria-label="Order of signs"><button data-o="z">Zodiac order</button><button data-o="n">Next up first</button></div></div>
+<table><thead><tr><th>Moon in</th><th>Price action</th><th>Volatility</th><th>Approach</th><th>Watch out for</th><th>Next visit, Chicago time</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="n"><p><b>Void of course.</b> From the Moon’s last major aspect in a sign until it changes sign, moves are read as drifting, with little follow-through. Counted to the Sun and planets Mercury through Pluto, as on the Market astro clock.</p><p><b>Sign changes.</b> The Moon changes sign every two to three days. The hours around a new sign are read as a shift in mood. Let the new tone show itself before you act on it.</p><p><b>Use with care.</b> This is astrology tradition, written from each sign’s traits and not tested against price. Let the chart confirm. Not financial advice.</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const M=[['Aries','Fire, cardinal','Fast, impulsive bursts. Breakouts start quickly and can burn out just as fast.',4,'Quick trades with tight stops','Chasing the first spike'],
+['Taurus','Earth, fixed. Moon exalted','Slow and steady. Support holds, and trends grind rather than jump.',1,'Buy dips to support; be patient','Expecting a fast move'],
+['Gemini','Air, mutable','Choppy and news-driven. Quick flips both ways.',3,'Trade the range; keep size small','Overtrading and false breaks'],
+['Cancer','Water, cardinal. Moon’s home sign','Emotional and defensive. Dips get bought near support; mood drives price.',3,'Buy near support; protect gains','Trading on fear or attachment'],
+['Leo','Fire, fixed','Bold and confident. Tests the highs, and trends like to continue.',3,'Follow the trend; trail your stop','Late buying at a showy top'],
+['Virgo','Earth, mutable','Careful, small candles. Respects levels, with minor pullbacks.',1,'Trade exact levels; review the plan','Nitpicking a good setup'],
+['Libra','Air, cardinal','Balanced and two-sided. Hovers around the middle of the range.',2,'Fade the edges back to the middle','Indecision before a sudden push'],
+['Scorpio','Water, fixed. Moon in fall','Tight coil, then a violent move. Stop hunts and deep flushes.',5,'Wait for the sweep, then the reversal','Obvious stop placement'],
+['Sagittarius','Fire, mutable','Optimistic runs that stretch too far.',4,'Ride strength; take profit early','Oversized bets and overreach'],
+['Capricorn','Earth, cardinal. Moon in detriment','Cold, disciplined grind. Rallies get sold and structure is respected.',2,'Sell into resistance; stick to rules','Expecting a mood-driven rally'],
+['Aquarius','Air, fixed','Erratic. Surprise jumps, often against the trend.',4,'Smaller size; leave room for shocks','Assuming the pattern will hold'],
+['Pisces','Water, mutable','Foggy and low conviction. Drifts, rumors and fakeouts.',2,'Stand aside or trade light','Believing the first breakout']];
+const $=i=>document.getElementById(i),A=self.Astronomy,H=36e5,mod=(a,b)=>((a%b)+b)%b,gl=i=>String.fromCodePoint(0x2648+i)+'\uFE0E',dots=n=>`<span class="o" role="img" aria-label="${n} out of 5">${'●'.repeat(n)}${'○'.repeat(5-n)}</span>`;
+const F=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),ft=t=>F.format(Math.round(t/6e4)*6e4).replace(/\s([AP]M)$/,(_,x)=>' '+x.toLowerCase());
+const lon=(b,t)=>{const d=new Date(t);return b=='Moon'?A.EclipticGeoMoon(d).lon:b=='Sun'?A.SunPosition(d).elon:A.Ecliptic(A.GeoVector(b,d,true)).elon};
+const w=x=>mod(x+180,360)-180,bis=(f,a,b)=>{while(b-a>500){const m=(a+b)/2;f(m)<0?a=m:b=m}return b};
+const enter=(s,a,b)=>bis(t=>w(lon('Moon',t)-s*30),a,b);
+function last(a,b){let r=null;for(const p of['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto']){const f=t=>mod(lon('Moon',t)-lon(p,t),360),x=f(a),y=x+mod(f(b)-x,360);for(let k=0;k<2;k++)for(const g of[0,60,90,120,180,240,270,300]){const T=g+360*k;if(T>x&&T<y){const t=bis(u=>x+mod(f(u)-x+1,360)-1-T,a,b);if(!r||t>r)r=t}}}return r??a}
+let V=[],ord='z';try{ord=localStorage.getItem('moonmx.ord')||'z'}catch{}
+function calc(now){const s=Math.floor(lon('Moon',now)/30);let a=enter(s,now-80*H,now);V=[];for(let i=0;i<12;i++){const n=(s+i)%12,b=enter((n+1)%12,a+40*H,a+75*H);V.push({s:n,a,b,v:last(a+6e4,b-6e4)});a=b}}
+function table(){const by=Object.fromEntries(V.map(v=>[v.s,v])),o=ord=='n'&&V.length?V.map(v=>v.s):M.map((_,i)=>i);
+ $('tb').innerHTML=o.map(i=>{const m=M[i],v=by[i],on=V[0]?.s==i;return`<tr class="${on?'on':''}"${on?' aria-current="true"':''}><td class="k"><div class="s"><span class="g" aria-hidden="true">${gl(i)}</span><div><b>${m[0]}</b><small>${m[1]}</small></div></div></td><td data-l="Price action">${m[2]}</td><td data-l="Volatility">${dots(m[3])}</td><td data-l="Approach">${m[4]}</td><td data-l="Watch out for">${m[5]}</td><td class="w" data-l="Next visit"><div>${v?`<b>${on?'Here now':ft(v.a)}</b><small>until ${ft(v.b)}</small><small>void from ${ft(v.v)}</small>`:'Not available'}</div></td></tr>`}).join('');
+ document.querySelectorAll('#ord button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==ord))}
+function hero(){const v=V[0],m=M[v.s],n=M[V[1].s];$('hero').innerHTML=`<span class="g" aria-hidden="true">${gl(v.s)}</span><div><strong>Moon in ${m[0]}</strong><p>${m[2]}</p></div><div class="cd"><b id="cd"></b><span>until ${n[0]}, ${ft(v.b)}</span></div>`;
+ $('read').innerHTML=[['Volatility',dots(m[3]).replace('class="o"','class="o" style="color:#ff9a5c"')],['Approach',m[4]],['Watch out for',m[5]]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}
+function tick(){const now=Date.now();if(!V.length||now>=V[0].b){calc(now+1e3);hero();table()}const v=V[0],L=v.b-v.a;let s=Math.max(0,Math.ceil((v.b-now)/1e3));const d=Math.floor(s/86400),p=x=>String(x).padStart(2,'0');
+ $('cd').textContent=(d?d+'d ':'')+p(Math.floor(s/3600)%24)+':'+p(Math.floor(s/60)%60)+':'+p(s%60);$('cd').className=s<86400?'hot':'';
+ $('bar').hidden=false;$('bar').innerHTML=`<i class="v" style="width:${(v.b-v.v)/L*100}%"></i><i class="f" style="width:${(now-v.a)/L*100}%"></i>`;
+ const c=`Entered ${ft(v.a)}|${now>=v.v?'Void of course now, until '+ft(v.b):'Void of course from '+ft(v.v)+' (striped)'}`;if($('cap').dataset.c!=c){$('cap').dataset.c=c;$('cap').innerHTML=c.split('|').map(x=>`<span>${x}</span>`).join('')}}
+$('ord').onclick=e=>{const o=e.target.dataset.o;if(o){ord=o;try{localStorage.setItem('moonmx.ord',o)}catch{}table()}};
+table();try{if(!A)throw 0;tick();setInterval(tick,1000)}catch(e){console.error(e);$('hero').innerHTML='<p>The Moon’s position could not be worked out. Reload to try again. The readings below still apply.</p>'}
+}
+</script></body></html>
