@@ -42,6 +42,7 @@ label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
 #mas{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 6px}#mas>span{display:flex;gap:4px}
 #mas button{text-align:left;font-variant-numeric:tabular-nums}#mas i{display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:7px}#mas b{font-weight:400;margin-left:6px}
 #mas input{width:68px;cursor:text}
+#gann{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 6px;font-size:15px;font-variant-numeric:tabular-nums}#gann input{width:120px;cursor:text}#gt{color:var(--mute)}#gt b{color:var(--ink)}
 #drag{position:absolute;inset:0;z-index:6;cursor:crosshair;touch-action:none}#drag i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 22%,transparent);border:solid var(--acc);border-width:0 2px}
 #chart{height:calc(clamp(420px,58vh,820px) + var(--subs,0)*80px);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
 #box:fullscreen{padding:14px;overflow:auto;display:flex;flex-direction:column}#box:fullscreen>*{flex:none}#box:fullscreen #chart{flex:1 1 0;min-height:360px}
@@ -82,10 +83,11 @@ td small{display:block;color:var(--mute);font-size:14px}
 <button id="sunb">Sunrise and sunset</button>
 <div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
 <div role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zDrag" aria-pressed="false" title="Then drag across the chart">Drag to zoom</button><button id="zReset">Reset</button></div>
-<div id="ind" role="group" aria-label="Indicators"><button data-k="rsi">RSI</button><button data-k="macd">MACD</button><button data-k="ma">MA</button></div>
+<div id="ind" role="group" aria-label="Indicators"><button data-k="rsi">RSI</button><button data-k="macd">MACD</button><button data-k="ma">MA</button><button data-k="gann">Gann</button></div>
 </div>
 <div id="quiet" role="group" aria-label="Quiet windows"></div>
 <div id="mas" role="group" aria-label="Moving averages" hidden></div>
+<div id="gann" role="group" aria-label="Gann levels" hidden><label>Gann from <select id="gb"><option value="open">Today's open</option><option value="high">Yesterday's high</option><option value="low">Yesterday's low</option><option value="own">My price</option></select></label><input type="number" id="gp" min="1" step="any" placeholder="Price" aria-label="Your Gann base price" hidden><span id="gt"></span></div>
 <div id="read"></div>
 <div id="chart"><div id="msg"></div><div id="drag" hidden><i hidden></i></div></div>
 <div class="orb"><div class="n"><span id="nT"></span><b id="nV"></b><span id="nS"></span></div><div class="p"><span id="pT"></span><b id="pV"></b><span id="pS"></span></div><div><span>Today against yesterday</span><b id="cV"></b><span id="cS"></span></div></div>
@@ -100,6 +102,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <p class="note">The gold pair of lines marks sunrise in Chicago: it begins at first light (civil dawn) and ends when the Sun comes up. The pink pair marks sunset: it begins when the Sun goes down and ends at last light (civil dusk).</p>
 <p class="note">Quiet windows are Saturn hours, traditionally slow, with no exact planet or Moon aspect, sign change, US data or stock bell in them, and no US data or stock bell in the hour before. They read as strongest when the Moon is void of course throughout. This is astrology tradition, not a measured forecast of calm. Click one to see it on the chart.</p>
 <p class="note">RSI uses 14 candles and MACD uses 12, 26 and 9. They and the moving averages are worked out from the candle size you picked, and the newest value moves until its candle closes. Scroll or pinch to zoom, and drag the chart to move it.</p>
+<p class="note">Gann levels use the Square of Nine, a number spiral in which each full turn (360°) adds 2 to the square root of price. The lines sit 45° and 90° above and below the base price you choose, then every 180°, going further out if price runs past them. "Today's open" is the price when the opening range starts, or yesterday's until then. Dashed lines are half and full turns; dotted ones are 45° and 90°. This is trading tradition, not a tested signal.</p>
 <p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
 <p class="note">All times are Chicago time, and planetary hours are worked out for Chicago’s sunrise and sunset, so they will differ where you are. Charts by <a href="https://www.tradingview.com/" style="color:inherit">TradingView Lightweight Charts</a>.</p>
 </main>
@@ -110,7 +113,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 {
 const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
 const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
-let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true,rsi:false,macd:false,ma:false,mas:null};
+let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true,rsi:false,macd:false,ma:false,mas:null,gann:false,gb:'open',gp:null};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
 const MA0=[[9,'EMA'],[21,'EMA'],[50,'SMA'],[200,'SMA']],MAX=400;
 cfg.mas=MA0.map(([n,k],i)=>{const o=(cfg.mas||[])[i]||{};return{on:o.on!==false,n:o.n>=2&&o.n<=MAX?Math.round(o.n):n,k:o.k==='SMA'||o.k==='EMA'?o.k:k}});
@@ -156,7 +159,32 @@ function range(a){
   return r;
 }
 let orbs=[null,null];
-const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)]};
+const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)];gannSet()};
+/* ---------- Gann: Square of Nine. A full turn (360 degrees) adds 2 to the square root of the price, as on the Astro degrees desk ---------- */
+let gl=[],gname='';
+function gannSet(){
+  gl=[];if(!cfg.gann)return;let p=null;
+  if(cfg.gb==='own'){p=cfg.gp;gname='your price'}
+  else if(cfg.gb==='open'){const[a,b]=anchors(),t=Date.now()>=a&&m5.get(a)?a:b,m=m5.get(t);if(m){p=m.o;gname=(t===a?"today's":"yesterday's")+' open, '+clk(t)}}
+  else{const d=today(),e=zoned(...d,0,0,CT),f=zoned(...addDays(d,-1),0,0,CT),v=[...m5.values()].filter(x=>x.t>=f&&x.t<e);if(v.length){p=cfg.gb==='high'?Math.max(...v.map(x=>x.h)):Math.min(...v.map(x=>x.l));gname="yesterday's "+cfg.gb}}
+  if(!(p>0))return;const q=Math.sqrt(p);gl=[{a:0,p}];
+  /* 45, 90, then every half turn: two full turns each way, and further if price has gone past that */
+  const far=bars.length?Math.abs(Math.sqrt(bars[bars.length-1].c)-q)*180:0,top=Math.min(9000,Math.max(720,Math.ceil(far/180)*180+360)),GA=[45,90];for(let g=180;g<=top;g+=180)GA.push(g);
+  for(const g of GA)for(const a of[g,-g])if(q+a/180>0)gl.push({a,p:(q+a/180)**2});
+}
+const gtag=l=>l.a?(l.a>0?'+':'−')+Math.abs(l.a)+'°':'base';
+function gannText(){
+  if(!cfg.gann)return;const e=$('gt');if(!gl.length){e.textContent=cfg.gb==='own'?'Type a price, such as a major high or low.':'Waiting for prices.';return}
+  const c=bars.length&&bars[bars.length-1].c,s=[...gl].sort((a,b)=>a.p-b.p),u=s.find(l=>l.p>c),d=s.filter(l=>l.p<=c).pop();
+  const h='Base <b>'+usd(gl[0].p)+'</b> ('+gname+'). '+(u?'Next above <b>'+usd(u.p)+'</b> ('+gtag(u)+'). ':'')+(d?'Next below <b>'+usd(d.p)+'</b> ('+gtag(d)+').':'');if(e.innerHTML!==h)e.innerHTML=h;
+}
+function gannLines(c,W,Ht){
+  if(!cfg.gann)return;const put=[],rank=a=>{const n=Math.abs(a);return!n?0:n%360===0?1:n%180===0?2:n===90?3:4};c.font='700 13px Figtree, sans-serif';c.textBaseline='middle';
+  for(const l of[...gl].sort((a,b)=>rank(a.a)-rank(b.a))){const y=candles.priceToCoordinate(l.p);if(y===null||y<0||y>Ht)continue;const n=Math.abs(l.a),big=!n||n%180===0;
+    c.strokeStyle=C.ink;c.globalAlpha=big?.75:.45;c.lineWidth=n?1:2;c.setLineDash(n?big?[8,4]:[2,4]:[]);c.beginPath();c.moveTo(0,Math.round(y)+.5);c.lineTo(W,Math.round(y)+.5);c.stroke();c.setLineDash([]);
+    if(put.some(q=>Math.abs(q-y)<17))continue;put.push(y);const t='Gann '+gtag(l)+' '+usd(l.p),w=c.measureText(t).width;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(4,y-8,w+8,16);c.globalAlpha=1;c.fillStyle=C.ink;c.fillText(t,8,y+1)}
+  c.globalAlpha=1;
+}
 
 /* ---------- hours, worked out a day at a time so the page never stalls ---------- */
 const queue=[];let working=false;
@@ -213,6 +241,7 @@ function front(c,W,Ht){
         c.font='700 13px Figtree, sans-serif';c.fillStyle=C[h.r];const n=h.r+' ';c.fillText(n,0,0);const o=c.measureText(n).width;c.font='600 13px Figtree, sans-serif';c.fillStyle=C.ink;c.fillText(evName(h),o,0);c.restore()}
     }
   }
+  gannLines(c,W,Ht);
   /* now */
   const nx=X(Date.now());if(nx!==null){c.strokeStyle=C.ink;c.globalAlpha=.5;c.setLineDash([2,3]);c.beginPath();c.moveTo(nx,0);c.lineTo(nx,Ht);c.stroke();c.setLineDash([]);c.globalAlpha=1}
   c.font='700 13px Figtree, sans-serif';c.textBaseline='top';
@@ -366,7 +395,7 @@ function tick(){
     $('cV').textContent=a.lo>b.hi?'Higher, no overlap':a.hi<b.lo?'Lower, no overlap':a.hi<=b.hi&&a.lo>=b.lo?"Inside yesterday's":a.hi>=b.hi&&a.lo<=b.lo?"Covers yesterday's":a.hi>b.hi?'Higher, overlapping':'Lower, overlapping';
     $('cS').textContent='Price is '+pos(a,"today's range")+' and '+pos(b,"yesterday's")+'. Today is '+((a.hi-a.lo)/(b.hi-b.lo)).toFixed(1)+' times as wide.';
   }else{$('cV').textContent=b?'Price is '+pos(b,"yesterday's"):'';$('cS').textContent=''}
-  redraw();
+  gannText();redraw();
 }
 let day=ymdStr(today()),beat=Date.now();
 setInterval(()=>{const n=Date.now();if(ready&&(n-lastMsg>25000||n-beat>15000)){lastMsg=n;load(true)}beat=n;tick();if(ymdStr(today())!==day)day=ymdStr(today())},1000);
@@ -377,14 +406,16 @@ function controls(){
   $('tf').innerHTML=Object.keys(TF).map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===cfg.tf)+'">'+k+'</button>').join('');
   $('pl').innerHTML=['Mars','Moon','Jupiter','Saturn','Sun','Venus','Mercury'].map(k=>'<button data-k="'+k+'" style="--c:var(--'+k+')" aria-pressed="'+cfg.pl.includes(k)+'">'+k+'</button>').join('');
   $('sunb').setAttribute('aria-pressed',cfg.sun);for(const b of $('ind').children)b.setAttribute('aria-pressed',cfg[b.dataset.k]);
-  $('mas').hidden=!cfg.ma;$('mas').innerHTML=cfg.mas.map((m,i)=>'<span style="--c:var(--m'+i+')" data-i="'+i+'"><button aria-pressed="'+m.on+'"><i></i><span>'+m.n+' '+m.k+'</span><b id="mv'+i+'"></b></button><input type="number" min="2" max="'+MAX+'" value="'+m.n+'" aria-label="Period of average '+(i+1)+'"><select aria-label="Type of average '+(i+1)+'">'+['SMA','EMA'].map(k=>'<option'+(k===m.k?' selected':'')+'>'+k+'</option>').join('')+'</select></span>').join('');legend();$('len').value=cfg.len;$('anc').value=cfg.anc;
+  $('mas').hidden=!cfg.ma;$('mas').innerHTML=cfg.mas.map((m,i)=>'<span style="--c:var(--m'+i+')" data-i="'+i+'"><button aria-pressed="'+m.on+'"><i></i><span>'+m.n+' '+m.k+'</span><b id="mv'+i+'"></b></button><input type="number" min="2" max="'+MAX+'" value="'+m.n+'" aria-label="Period of average '+(i+1)+'"><select aria-label="Type of average '+(i+1)+'">'+['SMA','EMA'].map(k=>'<option'+(k===m.k?' selected':'')+'>'+k+'</option>').join('')+'</select></span>').join('');legend();$('gann').hidden=!cfg.gann;$('gb').value=cfg.gb;$('gp').hidden=cfg.gb!=='own';if(document.activeElement!==$('gp'))$('gp').value=cfg.gp||'';$('len').value=cfg.len;$('anc').value=cfg.anc;
 }
 $('tf').onclick=e=>{const k=e.target.dataset.k;if(!k||k===cfg.tf)return;cfg.tf=k;save();controls();ready=false;bars=[];load()};
 $('pl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg.pl=cfg.pl.includes(k)?cfg.pl.filter(x=>x!==k):cfg.pl.concat(k);save();controls();table();tick()};
 $('sunb').onclick=()=>{cfg.sun=!cfg.sun;save();controls();redraw()};
 const again=()=>{save();if(ready){tick();chart.priceScale('right').applyOptions({autoScale:true})}};
 $('len').onchange=e=>{cfg.len=+e.target.value;again()};$('anc').onchange=e=>{cfg.anc=e.target.value;again()};
-$('ind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];save();controls();if(k==='ma')buildMa();else buildSub()};
+$('ind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];save();controls();if(k==='ma')buildMa();else if(k==='gann'){if(ready)tick()}else buildSub()};
+$('gb').onchange=e=>{cfg.gb=e.target.value;save();controls();if(ready)tick()};
+$('gp').oninput=e=>{const v=+e.target.value;cfg.gp=v>0&&v<1e8?v:null;save();if(ready)tick()};
 const maOf=e=>{const s=e.target.closest('[data-i]');return s&&cfg.mas[s.dataset.i]};
 $('mas').onclick=e=>{const m=e.target.closest('button')&&maOf(e);if(!m)return;m.on=!m.on;e.target.closest('button').setAttribute('aria-pressed',m.on);save();buildMa()};
 $('mas').oninput=e=>{const m=maOf(e),t=e.target;if(!m)return;if(t.tagName==='SELECT')m.k=t.value;else{const n=Math.round(+t.value);if(!(n>=2&&n<=MAX))return;m.n=n}t.parentNode.querySelector('button span').textContent=m.n+' '+m.k;save();indic(true)};
