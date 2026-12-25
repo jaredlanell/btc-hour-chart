@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>BTC Fib Progression</title>
+<meta name="description" content="Live Bitcoin chart with Fibonacci time marks and Moon timing marks. Research only.">
+<style>
+:root{color-scheme:dark;--bg:#0b0e11;--card:#14181d;--line:#262d36;--in:#1a1f26;--ink:#e8ecf0;--dim:#9aa4ae;--gold:#f0b90b;--up:#22c55e;--down:#ef4444;--vio:#a78bfa;--org:#f97316}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:clip}
+main{max-width:1024px;margin:0 auto;padding:12px 14px 90px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink)}nav a{color:var(--dim)}
+.k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+h1,h2{font-size:15px;margin:0 0 10px;color:var(--ink)}h1{font-size:18px;margin:4px 0 0}
+.e{font-size:13px;color:var(--dim)}p{margin:8px 0 0}.cap{font-size:13px;color:var(--dim);max-width:88ch}.cap b{color:var(--ink)}
+button,input{font:inherit;font-size:14px;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}input{font-size:16px;color-scheme:dark}
+button{cursor:pointer}button:hover{border-color:var(--dim)}button.on,button[aria-pressed=true],.go{background:var(--gold);color:#000;font-weight:700;border-color:var(--gold)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sb{justify-content:space-between}
+#px{font-size:clamp(38px,10vw,60px);font-weight:700;line-height:1.1;transition:color .6s}#px.u{color:var(--up);transition:none}#px.d{color:var(--down);transition:none}
+.up{color:var(--up)}.dn{color:var(--down)}.gd{color:var(--gold)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--up);margin-right:7px;animation:p 1.4s infinite}.off .dot{background:var(--down)}.off{color:var(--down)}@keyframes p{50%{opacity:.3}}
+.ln{background:none;border:0;color:var(--gold);text-decoration:underline;padding:0}
+#warn{border-color:var(--down);color:var(--down)}#alert{background:var(--gold);color:#000;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:space-between}#alert button{background:#000;color:var(--gold)}
+#cd{font-size:clamp(48px,15vw,88px);font-weight:700;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums}#ts{font-size:34px;font-weight:700;line-height:1.1}
+.sg{display:flex;flex-wrap:wrap;gap:6px}.sg button{padding:0 11px}
+#ro{font-size:13px;min-height:40px;margin:10px 0 4px;color:var(--dim)}#ro b{color:var(--ink)}
+#cw{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden}#ch{height:340px}@media(min-width:700px){#ch{height:420px}}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#0b0e11d9;z-index:9;text-align:center;padding:16px}
+#jump{position:absolute;right:76px;bottom:38px;z-index:8;background:var(--gold);color:#000;font-weight:700}
+.m{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.m>div{flex:1 1 260px}.m b{font-size:17px}.m.hot{border-color:var(--org)}.m.hot .e{color:var(--org)}
+label.c{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}label.c input{width:22px;height:22px;min-height:0;accent-color:var(--gold);flex:none}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{padding:0;color:var(--dim);font-size:13px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th{color:var(--dim);font-weight:400;text-align:left;font-size:13px}td,th{padding:7px 8px;border-top:1px solid var(--line)}tr.n{background:#f0b90b1c}tr.n .rl{color:var(--gold);font-weight:700}
+.tg{font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:0 4px;margin-left:6px}td button{font-size:13px;white-space:nowrap}td:last-child{text-align:right}
+@media(max-width:640px){.w{display:none}td,th{padding:6px 4px}table{font-size:13px}td .x{display:none}}
+#sv{list-style:none;margin:10px 0 0;padding:0}#sv li{display:flex;gap:8px;margin-top:8px}#sv li button:first-child{flex:1;text-align:left;padding:8px 12px;overflow-wrap:anywhere}#sv small{display:block;color:var(--dim)}
+#top{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;padding:0;background:var(--gold);color:#000;border:0;z-index:20}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style></head><body><main>
+<nav aria-label="Other pages"><a href="market-briefing.html">Market briefing</a><a href="market-astro-clock.html">Market astro clock</a><a href="trading-numbers.html">Trading numbers</a><a href="bradley-siderograph.html">Bradley siderograph</a><a href="astro-degrees-desk.html">Astro degrees desk</a><a href="./">BTC hour chart</a><a href="sun-clock.html">Sun clock</a><span aria-current="page">BTC Fib Progression</span></nav>
+<h1>BTC Fib Progression</h1>
+<section class="k" aria-label="Live price"><div class="e" id="eye">BTC / USDT</div><div class="f sb"><div><div id="px">$…</div><div id="day" class="e">Loading…</div></div><div><div id="live" class="off"><span class="dot"></span><b>CONNECTING…</b></div><div class="e" id="upd"></div><button class="ln" id="ref">Refresh now</button></div></div>
+<p class="cap"><b>Research only — this page never places trades.</b> It is not financial advice. “Today” means the last 24 hours. H and L are the highest and lowest prices in that time.</p></section>
+<div class="k" id="warn" role="status" hidden>Reconnecting... Showing the last good candles. Your anchor and table are unchanged.</div>
+<div class="k" id="alert" role="alert" hidden><span id="atx"></span><button id="ax">Dismiss</button></div>
+<section class="k" aria-label="Next mark"><div class="f sb"><div><div id="nx"></div><div class="e" id="lh"></div></div><div><div class="e">TIME SUM</div><div id="ts"></div></div></div><div id="cd" role="timer"></div>
+<p class="cap"><b>Mark:</b> a moment that is a Fibonacci number of candles before or after your anchor. The big clock counts down to the next one. <b>Time sum:</b> the digits of the current Chicago time (24-hour clock) added until one digit is left; 11 and 22 are kept whole. A mark is a time to watch, not a forecast.</p></section>
+<section class="k"><h2>CHART</h2><div class="sg" id="tf" role="group" aria-label="Candle size"></div>
+<div class="sg" style="margin-top:8px"><button id="tap" aria-pressed="false">◎ Set anchor by tapping a candle</button><button id="fol" aria-pressed="true"></button><button id="cur">◎ Current price action</button><button id="full">Full view</button></div>
+<div id="ro"></div><div id="cw"><div id="ch"></div><button id="jump" hidden>Jump to latest candles →</button><div id="msg"><span id="mt">Loading candles…</span><button id="retry" class="go" hidden>Retry</button></div></div><p class="e" id="note" hidden></p>
+<p class="cap"><b>Candle:</b> one block of time. Green means price rose in it, red means it fell; the thin wicks show the highest and lowest price. <b>Volume bars:</b> the bars along the bottom show how much Bitcoin changed hands in each candle. <b>Dotted lines:</b> your marks. Green ones come after the anchor, red ones before it, and the thick gold one is next. <b>Anchor line:</b> the white line is the price at your anchor. <b>Shading:</b> faint green is above the anchor price, faint red is below. <b>Following latest:</b> keeps the newest candle, the last mark and the next mark in view. Drag into the past to turn it off. Drag to scroll; pinch or scroll to zoom.</p></section>
+<section class="k"><h2>MOON ARCMINUTE MARKS · FIRE ZONE</h2><div id="moon"></div>
+<p class="cap"><b>Moon marks:</b> the sky is split into 12 signs of 30 degrees, and each degree into 60 arcminutes (′). This page marks the moments the Moon reaches 00′, 15′, 30′ and 50′ of each degree. <b>Fire zone:</b> 30 minutes either side of the moment the Moon is exactly in line with (conjunction), at a right angle to (square), or opposite (opposition) Mars, Saturn, Uranus or Pluto, as seen from Earth. The times are calculated on this device and may differ from other sources by a minute or so. These are astrological timings; nothing here shows they move price.</p></section>
+<section class="k"><h2>CONTROLS</h2><fieldset><legend>DIRECTION</legend><div class="sg" id="dir"><button data-d="back">← Backward</button><button data-d="both">Both</button><button data-d="fwd">Forward →</button></div></fieldset>
+<fieldset><legend>ANCHOR TIME (CHICAGO)</legend><div class="f"><input type="datetime-local" step="1" id="at" aria-label="Anchor time, Chicago"><button id="now" class="go">Now</button></div><p class="cap" id="acap"></p></fieldset>
+<fieldset><legend>MARKS</legend><label class="c"><input type="checkbox" id="co" checked>Count-out marks (180 · 360 · 666)</label><p class="cap" id="mcap"></p></fieldset>
+<fieldset style="margin:0"><legend>FIB PRICE LEVELS</legend><label class="c"><input type="checkbox" id="fl">Show Fib price levels (0.382 · 0.5 · 0.618 · 1.0 · 1.618)</label><p class="cap">Takes the highest and lowest price since your anchor and draws lines at set fractions of that move: gold above the anchor, violet below. 1.0 is the full move so far. While this is on, a gold banner appears if a mark arrives with price within 0.2% of a line.</p></fieldset></section>
+<section class="k"><h2>PROGRESSION MARKS</h2><table><thead><tr><th>Mark</th><th>Chicago time</th><th>When</th><th class="w">Price</th><th class="w">From anchor</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+<p class="cap"><b>+8</b> is 8 candles after the anchor and <b>−8</b> is 8 before. <b>Price</b> is where the candle holding that mark closed (or is now, if still open). A dash means it hasn’t happened yet or isn’t in the loaded candles. <b>COUNT</b> tags the longer count-out marks. “Set anchor” restarts the count from that row.</p></section>
+<section class="k"><h2>SAVED ANCHORS</h2><form class="f" id="sf"><input id="sn" maxlength="80" placeholder="Name this anchor" aria-label="Anchor name" style="flex:1 1 200px"><button class="go">Save</button></form><p id="se" class="dn" role="alert" hidden></p><ul id="sv"></ul><p class="cap">Saves the anchor time, candle size and direction in this browser’s own database. Tap one to load it. Clearing the browser’s site data erases them.</p></section>
+</main><button id="top" aria-label="Back to top" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+<script src="lib/lightweight-charts-5.4.0.js"></script><script src="lib/astronomy.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mod=(a,b)=>((a%b)+b)%b;
+const FIB=[3,5,8,13,21,34,55,89,144,233,377],CO=[180,360,666],R=[.382,.5,.618,1,1.618];
+const TF={'1s':[1e3,60,'second'],'1m':[6e4,60,'minute'],'5m':[3e5,300,'minute',5],'15m':[9e5,900,'minute',15],'1h':[36e5,3600,'hour'],'4h':[144e5,3600,'hour',4],'1D':[864e5,86400,'day'],'1W':[6048e5,86400,'week'],'1M':[26298e5,86400,'month']};
+const S={tf:'1m',dir:'both',a:Math.floor(Date.now()/1e3)*1e3,co:true,fl:false,fol:true};
+let C=[],marks=[],src='binance',tick=null,okAt=0,down=false,apx=null,gen=0,tapping=false,lines=[],alerted=new Set(),priceWas=null,retryBin=0,timer,cbCoarse=false;
+/* ---- Chicago time ---- */
+const DF=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}),MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),p2=n=>String(n).padStart(2,'0');
+const pt=ms=>{const o={};for(const x of DF.formatToParts(ms))o[x.type]=+x.value;return o};
+const utc=(y,mo,d,h,mi,s)=>{const w=Date.UTC(y,mo-1,d,h,mi,s);let g=w;for(let i=0;i<3;i++){const p=pt(g);g+=w-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}return g};
+const hms=(p,s)=>p2(p.hour)+':'+p2(p.minute)+(s?':'+p2(p.second):'');
+const ft=(ms,s=S.tf=='1s')=>{const p=pt(ms),y=p.year!=pt(Date.now()).year;return`${MN[p.month-1]} ${p.day}${y?' '+p.year:''}, ${hms(p,s)} CT`};
+const addMo=(ms,n)=>{const p=pt(ms),t=p.year*12+p.month-1+n,y=Math.floor(t/12),m=mod(t,12)+1,dim=new Date(Date.UTC(y,m,0)).getUTCDate();return utc(y,m,Math.min(p.day,dim),p.hour,p.minute,p.second)};
+const at=n=>S.tf=='1M'?addMo(S.a,n):S.a+n*TF[S.tf][0];
+const usd=x=>(x<0?'−':'')+'$'+Math.round(Math.abs(x)).toLocaleString('en-US'),lb=n=>n?(n>0?'+':'−')+Math.abs(n):'ANCHOR';
+const clk=ms=>{let s=Math.max(0,Math.ceil(ms/1e3));const d=Math.floor(s/86400);if(d>=2){s-=d*86400;return`${d}d ${p2(Math.floor(s/3600))}:${p2(Math.floor(s/60)%60)}:${p2(s%60)}`}const h=Math.floor(s/3600);return(h?h+':':'')+p2(Math.floor(s/60)%60)+':'+p2(s%60)};
+const ago=ms=>{const s=Math.max(0,Math.floor(ms/1e3)),m=Math.floor(s/60),h=Math.floor(m/60),d=Math.floor(h/24);return s<60?s+'s ago':m<60?m+'m ago':h<48?h+'h'+(m%60?' '+m%60+'m':'')+' ago':d<730?d+'d ago':Math.floor(d/365.25)+'y ago'};
+const rel=(t,now)=>t>now?'in '+clk(t-now):ago(now-t);
+/* ---- data ---- */
+const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(8000),cache:'no-store'});if(!r.ok)throw Error('code '+r.status);return r.json()};
+const bin=async q=>{let e;for(const h of['https://data-api.binance.vision','https://api.binance.com'])try{return await get(h+'/api/v3/'+q)}catch(x){e=x}throw e};
+const iv=()=>({'1D':'1d','1W':'1w'}[S.tf]||S.tf),K=a=>a.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+const nextOpen=t=>{if(S.tf=='1M'){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}return t+(S.tf=='1s'&&cbCoarse?6e4:TF[S.tf][0])};
+const bucket=t=>{if(S.tf=='1M'){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)}const w=S.tf=='1W'?345600000:0,b=S.tf=='1s'?6e4:TF[S.tf][0];return Math.floor((t-w)/b)*b+w};
+const agg=a=>{const o=[];for(const k of a){const b=bucket(k.t),z=o.at(-1);if(z&&z.t==b){z.h=Math.max(z.h,k.h);z.l=Math.min(z.l,k.l);z.c=k.c;z.v+=k.v}else o.push({...k,t:b})}return o};
+async function cb(start,pages,end=Date.now()){const g=TF[S.tf][1]*1e3,m=new Map();let e=end;for(let i=0;i<pages&&e>start;i++){const s=Math.max(start,e-299*g);for(const k of await get(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${g/1e3}&start=${new Date(s).toISOString()}&end=${new Date(e).toISOString()}`))m.set(k[0]*1e3,{t:k[0]*1e3,l:k[1],h:k[2],o:k[3],c:k[4],v:k[5]});e=s-g}const a=[...m.values()].sort((a,b)=>a.t-b.t),o=agg(a);if(o.length>1&&(S.tf=='1W'||S.tf=='1M'||S.tf=='4h')&&a[0].t>o[0].t)o.shift();return o}
+const from=()=>{const b=TF[S.tf][0],n=Date.now(),early=Math.min(S.a,...marks.map(m=>m.t));return Math.max(Math.min(early-2*b,n-120*b),n-999*b,Date.UTC(2010,0,1))};
+async function pull(full){
+ const tryBin=src=='binance'||Date.now()>retryBin;
+ if(tryBin)try{const inc=!full&&src=='binance'&&C.length;const[k,t]=await Promise.all([bin(`klines?symbol=BTCUSDT&interval=${iv()}&startTime=${inc?C.at(-1).t:Math.floor(from())}&limit=1000`),bin('ticker/24hr?symbol=BTCUSDT')]);if(!k.length)throw Error('no candles');return{src:'binance',full:!inc,k:K(k),t:{p:+t.lastPrice,o:+t.openPrice,h:+t.highPrice,l:+t.lowPrice}}}catch(e){retryBin=Date.now()+6e4}
+ const inc=!full&&src=='coinbase'&&C.length;const[k,t]=await Promise.all([cb(inc?bucket(C.at(-1).t):from(),inc?2:4),get('https://api.exchange.coinbase.com/products/BTC-USD/stats')]);if(!k.length)throw Error('no candles');return{src:'coinbase',full:!inc,k,t:{p:+t.last,o:+t.open,h:+t.high,l:+t.low}}}
+async function load(full,refit){const g=full?++gen:gen;clearTimeout(timer);if(full&&!C.length){$('msg').hidden=false;$('mt').textContent='Loading candles…';$('retry').hidden=true}
+ try{const d=await pull(full);if(g!=gen)return;const was=C.length;src=d.src;cbCoarse=src=='coinbase';
+  if(d.full){C=d.k;paint(refit||!was)}else merge(d.k);
+  tick=d.t;okAt=Date.now();down=false;$('msg').hidden=true;await anchorPx(g);if(g!=gen)return;price();overlay()
+ }catch(e){if(g!=gen)return;down=true;if(!C.length){$('msg').hidden=false;$('mt').textContent='Could not load prices from Binance or Coinbase. '+e.message;$('retry').hidden=false}}
+ status();const b=TF[S.tf][0];clearTimeout(timer);timer=setTimeout(()=>load(!C.length),b<=1e3?3e3:b<=3e5?5e3:b<=36e5?1e4:2e4)}
+const find=t=>{let a=0,b=C.length-1,r=-1;while(a<=b){const m=(a+b)>>1;if(C[m].t<=t){r=m;a=m+1}else b=m-1}return r};
+const candle=t=>{const i=find(t);return i>=0&&t<nextOpen(C[i].t)&&t<=Date.now()?C[i]:null};
+let far={};async function anchorPx(g){const c=candle(S.a);if(c){apx=c.c;return}if(S.a>Date.now()){apx=null;return}const key=S.tf+S.a+src;if(far.key==key){apx=far.p;return}
+ try{const k=src=='binance'?K(await bin(`klines?symbol=BTCUSDT&interval=${iv()}&endTime=${S.a}&limit=1`)):await cb(bucket(S.a),4,Math.min(Date.now(),nextOpen(bucket(S.a))-1));if(g!=gen)return;const x=k.at(-1);apx=x&&x.t<=S.a&&S.a<nextOpen(x.t)?x.c:null;far={key,p:apx}}catch{apx=null}}
+/* ---- marks ---- */
+function build(){const o=[...FIB,...(S.co?CO:[])],r=[{n:0,t:S.a}];for(const n of o){if(S.dir!='fwd')r.push({n:-n,t:at(-n)});if(S.dir!='back')r.push({n,t:at(n)})}marks=r.sort((a,b)=>a.t-b.t||a.n-b.n);
+ $('tb').innerHTML=marks.map((m,i)=>`<tr><td class="${m.n>0?'up':m.n<0?'dn':''}"><b>${lb(m.n)}</b>${CO.includes(Math.abs(m.n))?'<span class="tg">COUNT</span>':''}</td><td>${ft(m.t)}</td><td class="rl"></td><td class="w pr"></td><td class="w dl"></td><td>${m.n?`<button data-i="${i}" aria-label="Set anchor at ${lb(m.n)}">◎<span class="x"> Set anchor</span></button>`:''}</td></tr>`).join('');
+ const p=pt(S.a);$('at').value=`${p.year}-${p2(p.month)}-${p2(p.day)}T${hms(p,1)}`;const[,,u,k=1]=TF[S.tf];$('mcap').textContent=`Fibonacci counts: ${FIB.join(', ')}. On this chart, +34 means ${34*k} ${u}s after the anchor. Count-out marks are three longer counts added to the set.`;
+ document.querySelectorAll('#tf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.tf));document.querySelectorAll('#dir button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==S.dir));$('co').checked=S.co;$('fl').checked=S.fl}
+const nextM=now=>marks.find(m=>m.n&&m.t>now);
+/* ---- chart ---- */
+const L=LightweightCharts,sec=t=>t*1e3,big=()=>TF[S.tf][0]>=864e5;
+const tick0=()=>(t,k)=>{const p=pt(sec(t));return k==0?String(p.year):k==1?MN[p.month-1]+(big()?'':' '+p.day):k==2||big()?MN[p.month-1]+' '+p.day:hms(p,S.tf=='1s')};
+const ch=L.createChart($('ch'),{autoSize:true,layout:{background:{color:'#0b0e11'},textColor:'#9aa4ae',fontFamily:'ui-monospace,Menlo,monospace',fontSize:12},grid:{vertLines:{color:'#14181d'},horzLines:{color:'#1a1f26'}},rightPriceScale:{borderColor:'#262d36'},crosshair:{mode:0},timeScale:{borderColor:'#262d36',minBarSpacing:.05,shiftVisibleRangeOnNewBar:false,timeVisible:true,tickMarkFormatter:tick0()},localization:{priceFormatter:usd,timeFormatter:t=>ft(sec(t))}});
+let lv=[];const cs=ch.addSeries(L.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false,priceLineColor:'#9aa4ae',priceFormat:{type:'custom',formatter:usd,minMove:.01},autoscaleInfoProvider:o=>{const r=o();if(!r?.priceRange)return r;let{minValue:a,maxValue:b}=r.priceRange;const w=Math.max(b-a,1);for(const p of[apx,...lv.map(x=>x.p)])if(p!=null&&p>a-w*1.5&&p<b+w*1.5){a=Math.min(a,p);b=Math.max(b,p)}return{...r,priceRange:{minValue:a,maxValue:b}}}});
+const vs=ch.addSeries(L.HistogramSeries,{priceScaleId:'',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});vs.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});cs.priceScale().applyOptions({scaleMargins:{top:.14,bottom:.2}});
+const cd=c=>({time:c.t/1e3,open:c.o,high:c.h,low:c.l,close:c.c}),vd=c=>({time:c.t/1e3,value:c.v,color:c.c>=c.o?'#22c55e55':'#ef444455'}),TS=ch.timeScale();
+const mi=t=>{const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth();return y*12+m+(t-Date.UTC(y,m,1))/(Date.UTC(y,m+1,1)-Date.UTC(y,m,1))};
+const idx=t=>{if(!C.length)return null;const i=find(t),z=C.length-1,df=(a,b)=>S.tf=='1M'?mi(a)-mi(b):(a-b)/(nextOpen(b)-b);return i<0?df(t,C[0].t):i==z?z+df(t,C[z].t):i+(t-C[i].t)/(C[i+1].t-C[i].t)};
+const xAt=i=>{const f=Math.floor(i),a=TS.logicalToCoordinate(f),b=TS.logicalToCoordinate(f+1);return a==null||b==null?null:a+(b-a)*(i-f)};
+let redraw=()=>{};
+const view=()=>{const nx=nextM(Date.now());return marks.filter(m=>m.n).map(m=>({m,x:xAt(idx(m.t)),c:m==nx?'#f0b90b':m.n>0?'#22c55e':'#ef4444',nx:m==nx})).filter(v=>v.x!=null)};
+cs.attachPrimitive({attached(p){redraw=p.requestUpdate},updateAllViews(){},paneViews:()=>[{zOrder:()=>'bottom',renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:g,mediaSize:z})=>{
+  if(!C.length)return;const y=apx==null?null:cs.priceToCoordinate(apx);if(y!=null){const q=Math.max(0,Math.min(z.height,y));g.fillStyle='#22c55e12';g.fillRect(0,0,z.width,q);g.fillStyle='#ef444412';g.fillRect(0,q,z.width,z.height-q)}
+  for(const v of view()){if(v.x<-2||v.x>z.width+2)continue;g.strokeStyle=v.c;g.lineWidth=v.nx?2.5:1;g.setLineDash(v.nx?[3,3]:[2,4]);g.beginPath();g.moveTo(v.x,34);g.lineTo(v.x,z.height);g.stroke()}g.setLineDash([])})})},
+ {zOrder:()=>'top',renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:g,mediaSize:z})=>{if(!C.length)return;g.textAlign='center';g.textBaseline='middle';const used=[[],[]],V=view();let r=0;
+  for(const v of[...V.filter(v=>v.nx),...V.filter(v=>!v.nx)]){if(v.x<0||v.x>z.width)continue;g.font=(v.nx?'700 ':'')+'12px ui-monospace,Menlo,monospace';const s=lb(v.m.n),w=g.measureText(s).width/2+3,X=Math.max(w,Math.min(z.width-w,v.x)),free=k=>used[k].every(([a,b])=>X+w<a||X-w>b);let k=r%2;if(!free(k))k=1-k;if(!free(k))continue;r=k+1;used[k].push([X-w,X+w]);const y=10+k*16;g.fillStyle='#0b0e11d0';g.fillRect(X-w,y-8,w*2,16);g.fillStyle=v.c;g.fillText(s,X,y)}})})}]});
+function paint(refit){const r=TS.getVisibleLogicalRange();cs.setData(C.map(cd));vs.setData(C.map(vd));if(refit||!r)fit();else follow();read()}
+function merge(k){const n=C.length;for(const c of k){const z=C.at(-1);if(c.t<z.t)continue;if(c.t==z.t)C[C.length-1]=c;else C.push(c);cs.update(cd(c));vs.update(vd(c))}if(C.length>n)follow(C.length-n);read()}
+let prog=0;const setR=(a,b)=>{prog=Date.now();TS.setVisibleLogicalRange({from:a,to:b})};
+function follow(d=0){if(!S.fol||!C.length||held)return;const r=TS.getVisibleLogicalRange(),z=C.length-1;if(!r)return;
+ // keep the last mark, the newest candle and the next mark in frame; slide first, zoom out only if they don't fit
+ const now=Date.now(),nx=nextM(now),pv=marks.filter(m=>m.n&&m.t<=now).at(-1),lo=pv?Math.min(idx(pv.t),z):z,hi=Math.max(nx?idx(nx.t):z,z+1);
+ let a=r.from+d,b=r.to+d,w=Math.max(b-a,(hi-lo)/.86,8);const pad=w*.07;if(w>b-a+.01){const m=(lo+hi)/2;a=m-w/2;b=m+w/2}
+ if(b<hi+pad){b=hi+pad;a=b-w}if(a>lo-pad){a=lo-pad;b=a+w}
+ if(Math.abs(a-r.from)>.01||Math.abs(b-r.to)>.01)setR(a,b)}
+function fit(){if(!C.length)return;const i=idx(S.a),z=C.length-1,b=S.dir=='fwd'?12:62,f=S.dir=='back'?10:40;setR(i-b,i+f);if(i+f<z||i-b>z)setFol(false);else setTimeout(follow,60)}
+function full(){const x=marks.map(m=>idx(m.t));setR(Math.max(Math.min(0,...x),-50)-2,Math.max(C.length-1,...x)+3)}
+function setFol(v){S.fol=v;$('fol').setAttribute('aria-pressed',v);$('fol').textContent=v?'▶ Following latest':'Follow latest'}
+let hand=0,held=false;$('ch').addEventListener('pointerdown',()=>held=true,{passive:true,capture:true});for(const e of['pointerup','pointercancel','touchend','touchcancel','blur'])addEventListener(e,()=>{if(held){held=false;hand=Date.now()}},{passive:true,capture:true});const busy=()=>held||Date.now()-hand<1200;for(const e of['pointerdown','wheel','touchmove'])$('ch').addEventListener(e,()=>hand=Date.now(),{passive:true,capture:true});$('ch').addEventListener('pointermove',e=>{if(e.buttons)hand=Date.now()},{passive:true,capture:true});
+TS.subscribeVisibleLogicalRangeChange(r=>{if(!r||!C.length)return;const z=C.length-1,out=r.to<z-.5||r.from>z;$('jump').hidden=!out;if(out&&S.fol&&busy()&&Date.now()-prog>80)setFol(false)});
+let hov=null;ch.subscribeCrosshairMove(p=>{hov=p.time?p.time*1e3:null;read()});
+ch.subscribeClick(p=>{if(!tapping)return;if(!p.time){$('note').hidden=false;$('note').textContent='That spot has no candle. Tap on a candle to set the anchor.';return}arm(false);setA(p.time*1e3)});
+const arm=v=>{tapping=v;$('tap').setAttribute('aria-pressed',v);$('note').hidden=!v;$('note').textContent=v?'Tap any candle to make its start time the anchor.':'';if(!v)coarse()};
+const coarse=()=>{if(tapping)return;const c=S.tf=='1s'&&cbCoarse;$('note').hidden=!c;if(c)$('note').textContent='The Coinbase backup has no 1-second candles, so the chart shows 1-minute candles. Marks still count in seconds.'};
+function read(){const c=(hov&&C[find(hov)])||C.at(-1);if(!c)return;$('ro').innerHTML=`${ft(c.t)} · O <b>${usd(c.o)}</b> H <b>${usd(c.h)}</b> L <b>${usd(c.l)}</b> C <b class="${c.c>=c.o?'up':'dn'}">${usd(c.c)}</b> Vol <b>${c.v.toLocaleString('en-US',{maximumFractionDigits:2})}</b> BTC`}
+function overlay(){for(const l of lines)cs.removePriceLine(l);lines=[];lv=[];if(apx!=null){lines.push(cs.createPriceLine({price:apx,color:'#ffffff',lineWidth:1,lineStyle:0,title:'ANCHOR',axisLabelVisible:true}));
+  if(S.fl){const i=find(S.a),k=C.slice(Math.max(0,i));if(S.a<=Date.now()&&k.length){const h=Math.max(apx,...k.map(c=>c.h)),l=Math.min(apx,...k.map(c=>c.l));for(const r of R){if(h>apx)lv.push({r,p:apx+(h-apx)*r,s:1});if(l<apx)lv.push({r,p:apx-(apx-l)*r,s:-1})}for(const v of lv)lines.push(cs.createPriceLine({price:v.p,color:v.s>0?'#f0b90b':'#a78bfa',lineWidth:1,lineStyle:2,title:`Fib ${v.s<0?'−':''}${v.r==1?'1.0':v.r}`,axisLabelVisible:true}))}}}
+ $('acap').textContent=S.a>Date.now()?'The anchor is in the future, so it has no price yet.':apx==null?'No price found for the anchor candle.':`Anchor candle price: ${usd(apx)} (${ft(S.a,1)})`;prices();redraw()}
+/* ---- panels ---- */
+function price(){const e=$('px'),p=tick.p;e.textContent=usd(p);if(priceWas!=null&&p!=priceWas){e.className=p>priceWas?'u':'d';setTimeout(()=>e.className='',350)}priceWas=p;const d=(p/tick.o-1)*100;$('day').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(d).toFixed(2)}% today</span>&nbsp; H ${usd(tick.h)} · L ${usd(tick.l)}`;document.title=usd(p)+' · BTC Fib Progression'}
+function status(){$('eye').textContent=`BTC / USDT · ${src=='binance'?'Binance BTC/USDT':'Coinbase BTC/USD (Binance backup)'} · ${S.tf} CANDLES`;$('live').className=down?'off':'';$('live').lastChild.textContent=down?'RECONNECTING…':'LIVE';$('warn').hidden=!(down&&C.length);if(okAt)$('upd').textContent=`Updated ${hms(pt(okAt),1)} CT`;coarse()}
+function prices(){[...$('tb').rows].forEach((r,i)=>{const m=marks[i],c=m.n?candle(m.t)?.c:apx,d=r.querySelector('.dl');r.querySelector('.pr').textContent=c==null?'—':usd(c);if(c==null||apx==null||!m.n){d.textContent=m.n?'—':'';d.className='w dl';return}const x=c-apx;d.textContent=`${x>=0?'+':'-'}${Math.abs(x/apx*100).toFixed(2)}% (${x>=0?'+':'−'}$${Math.round(Math.abs(x)).toLocaleString('en-US')})`;d.className='w dl '+(x>=0?'up':'dn')})}
+const tsum=p=>{let n=[...p2(p.hour)+p2(p.minute)].reduce((a,b)=>a+ +b,0);while(n>9&&n!=11&&n!=22)n=[...String(n)].reduce((a,b)=>a+ +b,0);return n};
+let lastNx;function beat(){const now=Date.now(),nx=nextM(now),pv=marks.filter(m=>m.n&&m.t<=now).at(-1);
+ $('nx').innerHTML=nx?`NEXT MARK <b class="${nx.n>0?'up':'dn'}">${lb(nx.n)}</b> · ${ft(nx.t)}${CO.includes(Math.abs(nx.n))?' · count-out':''}`:'<b>Every mark has passed.</b> Move the anchor to start a new count.';$('cd').textContent=nx?clk(nx.t-now):'--:--';
+ $('lh').textContent=pv?`Last hit: ${lb(pv.n)} at ${ft(pv.t).replace(/^.*, /,now-pv.t<864e5?'':'$&').replace(' CT','')} · ${ago(now-pv.t)}`:'No marks hit yet.';$('ts').textContent=tsum(pt(now));
+ [...$('tb').rows].forEach((r,i)=>{const m=marks[i];if(!m)return;r.querySelector('.rl').textContent=m.n?rel(m.t,now):'anchor';r.className=m==nx?'n':''});if(nx!==lastNx){lastNx=nx;redraw();if(!busy())follow()}else if(!busy())follow()
+ if(S.fl&&tick&&!down&&lv.length)for(const m of marks){const e=S.tf=='1M'?m.t+TF['1M'][0]:m.t+TF[S.tf][0],k=S.a+S.tf+m.n;if(!m.n||now<m.t||now>=e||alerted.has(k))continue;const v=[...lv].sort((a,b)=>Math.abs(a.p-tick.p)-Math.abs(b.p-tick.p))[0];if(Math.abs(tick.p-v.p)/v.p<=.002){alerted.add(k);$('atx').textContent=`Mark ${lb(m.n)} hit with price at ${usd(tick.p)}, near Fib ${v.r==1?'1.0':v.r} ${v.s>0?'above':'below'} the anchor (${usd(v.p)}).`;$('alert').hidden=false}}
+ moon(now)}
+/* ---- Moon ---- */
+const A=Astronomy,SG='Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces'.split(' '),PL=['Mars','Saturn','Uranus','Pluto'],AS=['conjunction','square','opposition','square'],ST=[0,15,30,50,60];
+const lon=(b,ms)=>{const t=A.MakeTime(new Date(ms)),v=A.RotateVector(A.Rotation_EQJ_ECT(t),A.GeoVector(b,t,true));return mod(Math.atan2(v.y,v.x)*180/Math.PI,360)};
+const z=(l,r)=>{const m=r?Math.round(l*60):Math.floor(l*60+1e-6),q=mod(m,21600);return`${Math.floor(q/60)%30}°${p2(q%60)}′ ${SG[Math.floor(q/1800)]}`};
+const w180=x=>mod(x+180,360)-180,bis=(f,a,b)=>{while(b-a>200){const m=(a+b)/2;f(m)<0?a=m:b=m}return Math.round(b/1e3)*1e3};
+function arcs(now){const l=lon('Moon',now),d=Math.floor(l),m=(l-d)*60,i=ST.findLastIndex(s=>s<=m),P=d+ST[i]/60,N=d+ST[i+1]/60,f=T=>t=>w180(lon('Moon',t)-T);return{p:{l:P,t:bis(f(P),now-36e5*1.2,now)},n:{l:N%360,t:bis(f(N),now,now+36e5*1.2)}}}
+function fire(now){let best=null;const s0=now-18e5,H=36e5;for(const p of PL){const f=t=>mod(lon('Moon',t)-lon(p,t),360);let a=s0,q=Math.floor(f(a)/90);for(let t=s0+H;t<=now+240*H;t+=H){const k=Math.floor(f(t)/90);if(k!=q){const T=k*90,c=bis(x=>w180(f(x)-T),a,t);if(!best||c<best.t)best={t:c,p,k};break}a=t}}if(best){best.m=lon('Moon',best.t);best.q=lon(best.p,best.t)}return best}
+let ar,fz,mk='';const mb=t=>`<button data-m="${t}" class="${t==S.a?'on':''}">${t==S.a?'✓ Anchor set':'◎ Set anchor'}</button>`;
+function moon(now){if(!ar||now>=ar.n.t)ar=arcs(now+500);if(!fz||now>fz.t+18e5)fz=fire(now);const hot=fz&&now>=fz.t-18e5,k=[ar.p.t,ar.n.t,fz?.t,hot,S.a].join();
+ if(k!=mk){mk=k;$('moon').innerHTML=[['PREVIOUS MARK',ar.p,'mp'],['NEXT MARK',ar.n,'mn']].map(([h,x,i])=>`<div class="m"><div><div class="e">${h}</div><b>Moon ${z(x.l,1)}</b><div>${ft(x.t,1)} · <span class="gd" id="${i}"></span></div></div>${mb(x.t)}</div>`).join('')+(fz?`<div class="m ${hot?'hot':''}"><div><div class="e">${hot?'FIRE ZONE — IN THE ZONE NOW':'NEXT FIRE ZONE'}</div><b>Moon ${AS[fz.k]} ${fz.p}</b><div>Peak ${ft(fz.t,1)} · <span class="gd" id="mf"></span></div><div class="e">Zone ${ft(fz.t-18e5)} – ${ft(fz.t+18e5)}</div><div class="e">Moon ${z(fz.m)} · ${fz.p} ${z(fz.q)}</div></div>${mb(fz.t)}</div>`:'<div class="m">No hard aspect in the next 10 days.</div>')}
+ $('mp').textContent=rel(ar.p.t,now);$('mn').textContent=rel(ar.n.t,now);if(fz)$('mf').textContent=rel(fz.t,now)}
+/* ---- saved anchors ---- */
+const db=new Promise((y,n)=>{const r=indexedDB.open('btcfib',1);r.onupgradeneeded=()=>r.result.createObjectStore('anchors',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}),q=async(m,f)=>{const s=(await db).transaction('anchors',m).objectStore('anchors');return new Promise((y,n)=>{const r=f(s);r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)})};
+let saved=[];const err=m=>{$('se').hidden=!m;$('se').textContent=m||''};
+async function list(){try{saved=(await q('readonly',s=>s.getAll())).sort((a,b)=>b.id-a.id);$('sv').innerHTML=saved.map(x=>`<li><button data-l="${x.id}"><b>${E(x.name)}</b><small>${ft(x.a,x.tf=='1s'||x.a%6e4>0)} · ${E(x.tf)} · ${{back:'backward',both:'both',fwd:'forward'}[x.dir]}</small></button><button data-x="${x.id}" aria-label="Delete ${E(x.name)}">✕</button></li>`).join('')||'<li class="e">No saved anchors yet. Name the current one above and press Save.</li>'}catch{err('Saved anchors could not be opened in this browser.')}}
+/* ---- actions ---- */
+const up=()=>document.scrollingElement.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+function change(o,top){const tf=o.tf&&o.tf!=S.tf;Object.assign(S,o);if(tf){ch.applyOptions({timeScale:{tickMarkFormatter:tick0()}});C=[];cs.setData([]);vs.setData([]);apx=null}build();lastNx=0;beat();status();load(true,true);if(top)up()}
+const setA=(a,top)=>{const now=Date.now();if(a>=now-3e3&&a<=now)setFol(true);change({a},top)};
+$('tf').innerHTML=Object.keys(TF).map(t=>`<button data-t="${t}">${t}</button>`).join('');
+$('tf').onclick=e=>{const t=e.target.dataset.t;if(t&&t!=S.tf)change({tf:t})};$('dir').onclick=e=>{const d=e.target.dataset.d;if(d)change({dir:d})};
+$('co').onchange=e=>change({co:e.target.checked});$('fl').onchange=e=>{S.fl=e.target.checked;if(!S.fl)$('alert').hidden=true;overlay()};
+$('now').onclick=()=>setA(Math.floor(Date.now()/1e3)*1e3);$('at').onchange=e=>{const m=e.target.value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?/);if(m&&+m[1]>=2010&&+m[1]<=2100)setA(utc(+m[1],+m[2],+m[3],+m[4],+m[5],+(m[6]||0)))};
+$('tap').onclick=()=>arm(!tapping);$('fol').onclick=()=>{setFol(!S.fol);follow()};$('cur').onclick=()=>{setFol(true);const n=C.length-1;setR(n-59,n+6);setTimeout(follow,60)};$('full').onclick=full;$('jump').onclick=()=>{setFol(true);follow()};
+$('ref').onclick=()=>load(true);$('retry').onclick=()=>load(true,true);$('ax').onclick=()=>$('alert').hidden=true;
+$('tb').onclick=e=>{const b=e.target.closest('[data-i]');if(b)setA(marks[b.dataset.i].t,1)};$('moon').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setA(+b.dataset.m)};
+$('sf').onsubmit=async e=>{e.preventDefault();const n=$('sn').value.trim().slice(0,80);if(!n)return err('Give the anchor a name first.');try{await q('readwrite',s=>s.add({name:n,a:S.a,tf:S.tf,dir:S.dir}));$('sn').value='';err();list()}catch{err('That anchor could not be saved.')}};
+$('sv').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){try{await q('readwrite',s=>s.delete(+b.dataset.x));err();list()}catch{err('That anchor could not be deleted.')}return}const x=saved.find(s=>s.id==b.dataset.l);if(x)change({a:x.a,tf:x.tf,dir:x.dir},1)};
+addEventListener('scroll',()=>$('top').hidden=document.scrollingElement.scrollTop<400,{passive:true});$('top').onclick=up;document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(!C.length)});
+setFol(true);build();beat();setInterval(beat,500);list();load(true,true);
+}
+</script></body></html>
