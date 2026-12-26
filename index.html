@@ -120,7 +120,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 {
 const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
 const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
-let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true,vol:false,rsi:false,macd:false,ma:false,mas:null,gann:false,gb:'open',gp:null};
+let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:15,anc:'ny',sun:true,vol:false,rsi:false,macd:false,ma:false,mas:null,gann:false,gb:'open',gp:null};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
 const MA0=[[9,'EMA'],[21,'EMA'],[50,'SMA'],[200,'SMA']],MAX=400;
 cfg.mas=MA0.map(([n,k],i)=>{const o=(cfg.mas||[])[i]||{};return{on:o.on!==false,n:o.n>=2&&o.n<=MAX?Math.round(o.n):n,k:o.k==='SMA'||o.k==='EMA'?o.k:k}});
