@@ -83,7 +83,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <label>from <select id="anc"><option value="ny">8:30 am Chicago</option><option value="utc">UTC midnight</option></select></label>
 <button id="sunb">Sunrise and sunset</button>
 <div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
-<div role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zDrag" aria-pressed="false" title="Then drag across the chart">Drag to zoom</button><button id="zReset">Reset</button></div>
+<div role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zDrag" aria-pressed="false" title="Then drag across the chart">Drag to zoom</button><button id="zSnap" aria-pressed="false" title="Fit the last 89 candles">Snap to price</button><button id="zReset">Reset</button></div>
 <div id="ind" role="group" aria-label="Indicators"><button data-k="vol">Volume</button><button data-k="rsi">RSI</button><button data-k="macd">MACD</button><button data-k="ma">MA</button><button data-k="gann">Gann</button></div>
 </div>
 <div id="quiet" role="group" aria-label="Quiet windows"></div>
@@ -107,8 +107,9 @@ td small{display:block;color:var(--mute);font-size:14px}
 <p class="note">Click a row to jump to it on the chart. Each hour is named after its biggest event: US data and Fed news first, then the stock open and close, planet and Moon events, Fortuna, other market clocks, and last a planet rising, setting, or at its highest or lowest. The Lot of Fortune uses the day formula while the Sun is up and the night formula after sunset.</p>
 <p class="note">The gold pair of lines marks sunrise in Chicago: it begins at first light (civil dawn) and ends when the Sun comes up. The pink pair marks sunset: it begins when the Sun goes down and ends at last light (civil dusk).</p>
 <p class="note">Quiet windows are Saturn hours, traditionally slow, with no exact planet or Moon aspect, sign change, US data or stock bell in them, and no US data or stock bell in the hour before. They read as strongest when the Moon is void of course throughout. This is astrology tradition, not a measured forecast of calm. Click one to see it on the chart.</p>
+<p class="note">Candle sizes: 1m is one minute and 1M is one month. Candles of 4 hours and up open on UTC time, as Binance sets them, and 3M candles are calendar quarters built from its monthly ones. Planetary hours need candles of 1 hour or less, and opening ranges are drawn on 1 day or less.</p>
 <p class="note">Volume is how much Bitcoin traded on Binance in each candle: green if price closed up, red if down. The line is its 20-candle average. The newest bar starts small and grows until its candle closes.</p>
-<p class="note">RSI uses 14 candles and MACD uses 12, 26 and 9. They and the moving averages are worked out from the candle size you picked, and the newest value moves until its candle closes. Scroll or pinch to zoom, and drag the chart to move it.</p>
+<p class="note">RSI uses 14 candles and MACD uses 12, 26 and 9. They and the moving averages are worked out from the candle size you picked, and the newest value moves until its candle closes. Scroll or pinch to zoom, and drag the chart to move it. Snap to price shows the last 89 candles and fits the price scale to them, so opening ranges and averages can fall outside the frame; press it again, or Reset, to bring them back.</p>
 <p class="note">Gann levels use the Square of Nine, a number spiral in which each full turn (360°) adds 2 to the square root of price. The lines sit 45° and 90° above and below the base price you choose, then every 180°, going further out if price runs past them. "Today's open" is the price when the opening range starts, or yesterday's until then. Dashed lines are half and full turns; dotted ones are 45° and 90°. This is trading tradition, not a tested signal.</p>
 <p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
 <p class="note">All times are Chicago time, and planetary hours are worked out for Chicago’s sunrise and sunset, so they will differ where you are. Charts by <a href="https://www.tradingview.com/" style="color:inherit">TradingView Lightweight Charts</a>.</p>
@@ -118,7 +119,8 @@ td small{display:block;color:var(--mute);font-size:14px}
 <script src="astro.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
+const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60,'4h':240,'8h':480,'12h':720,'1d':1440,'1w':10080,'1M':43800,'3M':131400},
+  TFN={'1m':'1 minute','5m':'5 minutes','15m':'15 minutes','1h':'1 hour','4h':'4 hours','8h':'8 hours','12h':'12 hours','1d':'1 day','1w':'1 week','1M':'1 month','3M':'3 months'};
 const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
 let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:15,anc:'ny',sun:true,vol:false,rsi:false,macd:false,ma:false,mas:null,gann:false,gb:'open',gp:null};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
@@ -130,13 +132,17 @@ const usd=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
 const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%';
 const span=ms=>{const m=Math.max(1,Math.ceil(ms/M));return m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'};
 const OFF=offset(Date.now(),CT);              /* chart axis runs on Chicago time */
-const cs=t=>(t+OFF)/1000,un=s=>s*1000-OFF;
+/* day, week and month candles start at midnight UTC, so those are dated in UTC or they would read a day early */
+const long=()=>TF[cfg.tf]>60,big=()=>TF[cfg.tf]>=1440;
+const cs=t=>(t+(big()?0:OFF))/1000,un=s=>s*1000-(big()?0:OFF);
+const dt=(t,o)=>new Date(t).toLocaleDateString('en-US',{timeZone:big()?'UTC':CT,...o});
+const nameOf=t=>cfg.tf==='1d'?dt(t,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):cfg.tf==='1w'?'Week of '+dt(t,{month:'short',day:'numeric',year:'numeric'}):cfg.tf==='1M'?dt(t,{month:'long',year:'numeric'}):cfg.tf==='3M'?dt(t,{month:'short'})+' to '+dt(t+70*D,{month:'short',year:'numeric'}):dt(t,{weekday:'short',month:'short',day:'numeric',...(long()?{year:'numeric'}:{})})+', '+clk(t);
 const col=n=>{const p=$('msg'),o=p.style.color;p.style.color='var(--'+n+')';const c=getComputedStyle(p).color;p.style.color=o;return c};
 let C={};const colors=()=>{for(const n of ['bg','ink','mute','line','up','down','now','prev','rise','set','m0','m1','m2','m3',...CH])C[n]=col(n)};colors();
 
 /* ---------- chart ---------- */
 const LC=LightweightCharts;
-const chart=LC.createChart($('chart'),{autoSize:true,crosshair:{mode:0},hoveredSeriesOnTop:false,rightPriceScale:{scaleMargins:{top:.24,bottom:.06}},localization:{timeFormatter:s=>new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(un(s))},timeScale:{tickMarkFormatter:(s,k)=>k<3?new Date(un(s)).toLocaleDateString('en-US',{timeZone:CT,month:'short',day:'numeric'}):clk(un(s)).replace(':00',''),timeVisible:true,secondsVisible:false,minBarSpacing:1}});
+const chart=LC.createChart($('chart'),{autoSize:true,crosshair:{mode:0},hoveredSeriesOnTop:false,rightPriceScale:{scaleMargins:{top:.24,bottom:.06}},localization:{timeFormatter:s=>nameOf(un(s))},timeScale:{tickMarkFormatter:(s,k)=>k===0&&long()?dt(un(s),{year:'numeric'}):k===1&&big()?dt(un(s),{month:'short'}):k<3?dt(un(s),{month:'short',day:'numeric'}):clk(un(s)).replace(':00',''),timeVisible:true,secondsVisible:false,minBarSpacing:1}});
 const candles=chart.addSeries(LC.CandlestickSeries,{priceFormat:{type:'price',precision:0,minMove:1}});
 const ghost=chart.addSeries(LC.LineSeries,{priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 const ts=chart.timeScale();
@@ -149,7 +155,13 @@ theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>
 let pre=null;
 let bars=[],m5=new Map(),gen=0,ws,lastMsg=0,ready=false,loadingOld=false,noOlder=false;
 const step=()=>TF[cfg.tf]*M;
-const X=t=>{if(!bars.length)return null;const l=(t-bars[0].t)/step()-.5,i=Math.floor(l),a=ts.logicalToCoordinate(i),b=ts.logicalToCoordinate(i+1);return a===null||b===null?null:a+(b-a)*(l-i)};
+/* time to candle count and back; months are counted by the calendar because they differ in length */
+const mon=()=>cfg.tf==='1M'?1:cfg.tf==='3M'?3:0,m0=m=>Date.UTC(1970,m-23640);
+const num=t=>{const k=mon();if(!k)return t/step();const d=new Date(t),m=d.getUTCFullYear()*12+d.getUTCMonth();return(m+(t-m0(m))/(m0(m+1)-m0(m)))/k};
+const inv=x=>{const k=mon();if(!k)return Math.round(x*step());const q=x*k+1e-9,m=Math.floor(q);return Math.round(m0(m)+(q-m)*(m0(m+1)-m0(m)))};
+const add=(t,i)=>{const k=mon();if(k&&Number.isInteger(i)){const d=new Date(t);if(d.getUTCDate()===1&&t%D===0)return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+i*k)}return k?inv(num(t)+i):Math.round(t+i*step())};
+const pos=t=>num(t)-num(bars[0].t);
+const X=t=>{if(!bars.length)return null;const l=pos(t)-.5,i=Math.floor(l),a=ts.logicalToCoordinate(i),b=ts.logicalToCoordinate(i+1);return a===null||b===null?null:a+(b-a)*(l-i)};
 
 /* ---------- opening ranges ---------- */
 const today=()=>ymdOf(Date.now(),CT);
@@ -165,11 +177,13 @@ function range(a){
   if(!r.forming)for(let t=end;t<a+D&&t+5*M<=now;t+=5*M){const b=m5.get(t);if(!b)continue;if(b.c>hi||b.c<lo){r.brk={t:t+5*M,up:b.c>hi};break}}
   return r;
 }
-let orbs=[null,null],drawn=[];
+let orbs=[null,null],drawn=[],snap=false;
 const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)];
   /* on the chart: always the last three that have started, so before today's opens it reaches back one more day */
   drawn=[[orbs[0],'now','Today'],[orbs[1],'prev','Yesterday']].filter(([r])=>r&&!r.wait);
   for(let i=2;i<4&&drawn.length<3;i++){const z=cfg.anc==='utc'?a-i*D:zoned(...addDays(today(),-i),8,30,CT),o=range(z);if(o)drawn.push([o,'mute',new Date(z).toLocaleDateString('en-US',{timeZone:cfg.anc==='utc'?'UTC':CT,weekday:'long'})])}
+  /* a day's range is thinner than a line on week and month candles */
+  if(TF[cfg.tf]>1440)drawn=[];
   gannSet()};
 /* ---------- Gann: Square of Nine. A full turn (360 degrees) adds 2 to the square root of the price, as on the Astro degrees desk ---------- */
 let gl=[],gname='';
@@ -190,8 +204,8 @@ function gannText(){
   const h='Base <b>'+usd(gl[0].p)+'</b> ('+gname+'). '+(u?'Next above <b>'+usd(u.p)+'</b> ('+gtag(u)+'). ':'')+(d?'Next below <b>'+usd(d.p)+'</b> ('+gtag(d)+').':'');if(e.innerHTML!==h)e.innerHTML=h;
 }
 function gannLines(c,W,Ht){
-  if(!cfg.gann)return;const put=[],rank=a=>{const n=Math.abs(a);return!n?0:n%360===0?1:n%180===0?2:n===90?3:4};c.font='700 13px Figtree, sans-serif';c.textBaseline='middle';
-  for(const l of[...gl].sort((a,b)=>rank(a.a)-rank(b.a))){const y=candles.priceToCoordinate(l.p);if(y===null||y<0||y>Ht)continue;const n=Math.abs(l.a),big=!n||n%180===0;
+  if(!cfg.gann)return;const put=[],drew=[],rank=a=>{const n=Math.abs(a);return!n?0:n%360===0?1:n%180===0?2:n===90?3:4};c.font='700 13px Figtree, sans-serif';c.textBaseline='middle';
+  for(const l of[...gl].sort((a,b)=>rank(a.a)-rank(b.a))){const y=candles.priceToCoordinate(l.p);if(y===null||y<0||y>Ht||drew.some(q=>Math.abs(q-y)<5))continue;drew.push(y);const n=Math.abs(l.a),big=!n||n%180===0;
     c.strokeStyle=C.ink;c.globalAlpha=big?.75:.45;c.lineWidth=n?1:2;c.setLineDash(n?big?[8,4]:[2,4]:[]);c.beginPath();c.moveTo(0,Math.round(y)+.5);c.lineTo(W,Math.round(y)+.5);c.stroke();c.setLineDash([]);
     if(put.some(q=>Math.abs(q-y)<17))continue;put.push(y);const t='Gann '+gtag(l)+' '+usd(l.p),w=c.measureText(t).width;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(4,y-8,w+8,16);c.globalAlpha=1;c.fillStyle=C.ink;c.fillText(t,8,y+1)}
   c.globalAlpha=1;
@@ -207,10 +221,10 @@ const evName=h=>h.ev.length?h.ev[0].n:'No exact event';
 /* ---------- overlay: hour bands, lines, labels, opening ranges ---------- */
 let redraw=()=>{};
 function wrap(c,s,w){const out=[];let l='';for(const x of s.split(' ')){const n=l?l+' '+x:x;if(c.measureText(n).width>w&&l){out.push(l);l=x}else l=n}out.push(l);return out}
-function visible(w){const r=ts.getVisibleLogicalRange();if(!r||!bars.length)return null;return[bars[0].t+(r.from)*step(),bars[0].t+(r.to+1)*step()]}
+function visible(w){const r=ts.getVisibleLogicalRange();if(!r||!bars.length)return null;return[add(bars[0].t,r.from),add(bars[0].t,r.to+1)]}
 function back(c,W,Ht){
   const v=visible(W);if(!v)return;const per=X(v[0]+H)-X(v[0]);
-  $('msg').style.top=Ht-30+'px';$('msg').textContent=per*.7<7?'Zoom in to see the planetary hours':'';
+  $('msg').style.top=Ht-30+'px';$('msg').textContent=per*.7<7?long()?'Planetary hours show on candles of 1 hour or less':'Zoom in to see the planetary hours':'';
   if(per*.7>=7)for(const h of hoursIn(...v)){const a=X(h.s),b=X(h.e);c.globalAlpha=.1;c.fillStyle=C[h.r];c.fillRect(a,0,b-a,Ht)}
   const box=(r,k,end)=>{if(!r||r.wait)return;const a=X(r.a),m=X(Math.min(r.end,end)),b=X(end),y=candles.priceToCoordinate(r.hi),z=candles.priceToCoordinate(r.lo);if(y===null||z===null)return;
     c.fillStyle=C[k];c.globalAlpha=.1;c.fillRect(a,y,b-a,z-y);c.globalAlpha=.24;c.fillRect(a,y,m-a,z-y);
@@ -220,7 +234,7 @@ function back(c,W,Ht){
 /* first light to sunrise, and sunset to last light: two lines each, with the stretch between them tinted */
 function sunsIn(t0,t1){const out=[],e=ymdStr(ymdOf(t1,CT));let d=ymdOf(t0,CT);for(let i=0;i<60;i++){out.push(...sunDay(d));if(ymdStr(d)===e)break;d=addDays(d,1)}return out}
 function sunLines(c,v,per,W,Ht,tags){
-  if(!cfg.sun||per*24<40)return;
+  if(!cfg.sun||per*24<(long()?110:40))return;
   for(const u of sunsIn(...v)){const a=X(u.s),b=X(u.e);c.fillStyle=c.strokeStyle=C[u.k];c.globalAlpha=.16;c.fillRect(a,0,b-a,Ht);c.globalAlpha=1;c.lineWidth=2;
     for(const[x,n,t,side]of[[a,u.a,u.s,-1],[b,u.b,u.e,1]]){
       c.beginPath();c.moveTo(Math.round(x),0);c.lineTo(Math.round(x),Ht);c.stroke();
@@ -261,39 +275,48 @@ function front(c,W,Ht){
 const view=(z,f)=>({zOrder:()=>z,renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:c,mediaSize:s})=>{c.save();f(c,s.width,s.height);c.restore()})})});
 const views=[view('bottom',back),view('top',front)];
 candles.attachPrimitive({attached(p){redraw=p.requestUpdate},paneViews:()=>views,updateAllViews(){},
-  autoscaleInfo(i,j){if(!bars.length)return null;const e=anchors()[0]+D,t0=bars[0].t+i*step(),t1=bars[0].t+(j+1)*step(),r=drawn.map(x=>x[0]).filter(x=>t0<e&&t1>x.a);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
+  autoscaleInfo(i,j){if(!bars.length||snap)return null;const e=anchors()[0]+D,t0=add(bars[0].t,i),t1=add(bars[0].t,j+1),r=drawn.map(x=>x[0]).filter(x=>t0<e&&t1>x.a);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
 
 /* ---------- data ---------- */
 const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
-async function get(tf,end){const r=await fetch(REST+'&interval='+tf+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)throw Error('Binance answered '+r.status);return(await r.json()).map(row)}
-function fill(a){const s=step(),o=[];for(const b of a){while(o.length&&b.t-o[o.length-1].t>s)o.push({t:o[o.length-1].t+s});o.push(b)}return o}
-function future(){const l=bars[bars.length-1].t,s=step(),n=Math.min(2600,Math.ceil(42*H/s)),g=[];for(let i=1;i<=n;i++)g.push({time:cs(l+i*s)});ghost.setData(g)}
+/* Binance has no 3-month candle, so quarters are built from its months */
+let months=new Map();
+const quarter=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),Math.floor(d.getUTCMonth()/3)*3)};
+function quarters(a){const o=[];for(const b of a){const t=quarter(b.t),l=o[o.length-1];if(l&&l.t===t){l.h=Math.max(l.h,b.h);l.l=Math.min(l.l,b.l);l.c=b.c;l.v+=b.v}else o.push({...b,t})}return o}
+async function get(tf,end){if(tf==='3M'){const a=await get('1M',end);if(!end)months=new Map(a.map(b=>[b.t,b]));return quarters(a)}const r=await fetch(REST+'&interval='+tf+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)throw Error('Binance answered '+r.status);return(await r.json()).map(row)}
+function fill(a){const o=[];for(const b of a){while(o.length&&add(o[o.length-1].t,1)<b.t)o.push({t:add(o[o.length-1].t,1)});o.push(b)}return o}
+function future(){const l=bars[bars.length-1].t,n=Math.max(30,Math.min(2600,Math.ceil(42*H/step()))),g=[];for(let i=1;i<=n;i++)g.push({time:cs(add(l,i))});ghost.setData(g)}
 function put(){candles.setData(bars.map(cd));future();indic(true)}
 /* the chart library always keeps the newest candles in view, so a stretch far ahead is shown from now on */
-function look(a,b){const s=step();a=Math.min(a,bars[bars.length-1].t-3*s);const f=t=>(t-bars[0].t)/s-.5;ts.setVisibleLogicalRange({from:f(a),to:f(b)});chart.priceScale('right').applyOptions({autoScale:true})}
+function look(a,b){snapped(false);a=Math.min(a,add(bars[bars.length-1].t,long()?-12:-3));const f=t=>pos(t)-.5;ts.setVisibleLogicalRange({from:f(a),to:f(b)});chart.priceScale('right').applyOptions({autoScale:true})}
+/* snap to price: the last 89 candles, with the price scale fitted to them alone. Follows new candles until the chart is moved */
+const SNAP=89,GAP=9;
+const snapped=on=>{snap=on;$('zSnap').setAttribute('aria-pressed',on)};
+const atSnap=()=>{const v=snap&&ts.getVisibleLogicalRange(),n=bars.length;return!!v&&Math.abs(v.from-Math.max(-1,n-SNAP-.5))<1.5&&Math.abs(v.to-(n+GAP))<1.5};
+function toSnap(){snapped(true);const n=bars.length,p=chart.priceScale('right');ts.setVisibleLogicalRange({from:Math.max(-1,n-SNAP-.5),to:n+GAP});p.applyOptions({autoScale:false});p.applyOptions({autoScale:true})}
 let home=viewToday;
-function viewToday(){home=viewToday;const n=Date.now();if(cfg.tf==='1h')look(n-4*D,n+12*H);else if(cfg.tf==='1m')look(n-2.5*H,n+1.6*H);else look(n-6*H,n+5*H)}
+function viewToday(){home=viewToday;const n=Date.now();if(long())look(Math.max(bars[0].t,add(bars[bars.length-1].t,-120)),add(bars[bars.length-1].t,11));else if(cfg.tf==='1h')look(n-4*D,n+12*H);else if(cfg.tf==='1m')look(n-2.5*H,n+1.6*H);else look(n-6*H,n+5*H)}
 async function load(keep){
   const g=++gen;$('live').textContent='Loading';
   try{
     let[a,b]=await Promise.all([get(cfg.tf),get('5m')]);if(g!==gen)return;
     /* after a long sleep, fetch what was missed; if it is too much, start fresh */
-    if(keep&&bars.length){const l=bars[bars.length-1].t+step();for(let i=0;i<5&&a[0].t>l;i++){a=(await get(cfg.tf,a[0].t-1)).concat(a);if(g!==gen)return}if(a[0].t>l)keep=false}
+    if(keep&&bars.length){const l=add(bars[bars.length-1].t,1);for(let i=0;i<5&&a[0].t>l;i++){a=(await get(cfg.tf,a[0].t-1)).concat(a);if(g!==gen)return}if(a[0].t>l)keep=false}
     let old=[];if(cfg.tf==='1m'&&!keep)old=[].concat(...await Promise.all([2,1].map(i=>get('1m',a[0].t-1-(i-1)*1000*M))));if(g!==gen)return;
-    const r=keep&&ts.getVisibleLogicalRange();
+    const r=keep&&ts.getVisibleLogicalRange(),held=r&&atSnap();
     if(keep&&bars.length){const m=new Map(bars.map(x=>[x.t,x]));for(const x of a)m.set(x.t,x);bars=fill([...m.values()].filter(x=>x.o!==undefined).sort((x,y)=>x.t-y.t))}else{bars=fill(old.concat(a));pre=null;noOlder=false}
-    m5=new Map(b.map(x=>[x.t,x]));setOrbs();put();ready=true;if(r)ts.setVisibleLogicalRange(r);else viewToday();if(!pre)reserve(g);
+    m5=new Map(b.map(x=>[x.t,x]));setOrbs();put();ready=true;if(r){ts.setVisibleLogicalRange(r);if(held)toSnap()}else if(snap)toSnap();else viewToday();if(!pre)reserve(g);
     $('price').textContent='$'+usd(bars[bars.length-1].c);$('live').textContent='Connecting';tick();table();goldShadow();connect(g);
   }catch(e){if(g===gen){$('live').textContent='Can’t reach prices, trying again';setTimeout(()=>g===gen&&load(keep),5000)}}
 }
 async function reserve(g){try{const a=await get(cfg.tf,bars[0].t-1);if(g===gen){pre=a;noOlder=!a.length;indic(true)}}catch(e){setTimeout(()=>g===gen&&reserve(g),5000)}}
 function connect(g){
   if(ws){ws.onclose=ws.onmessage=null;ws.close()}
-  const w=ws=new WebSocket(WS+[...new Set([cfg.tf,'5m'])].map(x=>'btcusdt@kline_'+x).join('/'));lastMsg=Date.now();
-  w.onmessage=e=>{if(g!==gen)return;lastMsg=Date.now();const k=JSON.parse(e.data).data.k,b={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v};
+  const src=cfg.tf==='3M'?'1M':cfg.tf,w=ws=new WebSocket(WS+[...new Set([src,'5m'])].map(x=>'btcusdt@kline_'+x).join('/'));lastMsg=Date.now();
+  w.onmessage=e=>{if(g!==gen)return;lastMsg=Date.now();const k=JSON.parse(e.data).data.k;let b={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v};
     if(k.i==='5m')m5.set(b.t,b);
-    if(k.i===cfg.tf){const l=bars[bars.length-1];if(b.t===l.t)bars[bars.length-1]=b;else if(b.t===l.t+step())bars.push(b);else if(b.t>l.t)return load(true);else return;
-      candles.update(cd(b));if(b.t!==l.t)future();indic()}
+    if(k.i===src){if(cfg.tf==='3M'){months.set(b.t,b);b=quarters([...months.values()].filter(x=>quarter(x.t)===quarter(b.t)).sort((x,y)=>x.t-y.t))[0]}const l=bars[bars.length-1],held=atSnap();if(b.t===l.t)bars[bars.length-1]=b;else if(b.t===add(l.t,1))bars.push(b);else if(b.t>l.t)return load(true);else return;
+      candles.update(cd(b));if(b.t!==l.t){future();if(held)toSnap()}indic()}
     setOrbs();$('price').textContent='$'+usd(b.c);$('live').textContent='Live, Binance';document.title='$'+usd(b.c)+' BTC hour chart'};
   w.onclose=()=>{if(g===gen){$('live').textContent='Reconnecting';setTimeout(()=>g===gen&&load(true),3000)}};
 }
@@ -324,12 +347,12 @@ function indic(all){
 function legend(){cfg.mas.forEach((m,i)=>{const e=$('mv'+i),x=ser['m'+i]&&val['m'+i]&&val['m'+i][spot()];if(e)e.textContent=x===undefined||x===false?'':usd(x)})}
 const drop=ks=>{for(const k of ks)if(ser[k]){chart.removeSeries(ser[k]);delete ser[k];delete val[k]}};
 const LINE={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false};
-function buildMa(){drop(['m0','m1','m2','m3']);if(cfg.ma)cfg.mas.forEach((m,i)=>{if(m.on)ser['m'+i]=chart.addSeries(LC.LineSeries,{...LINE,color:C['m'+i],lineWidth:i===3?3:2})});indic(true);legend()}
+function buildMa(){drop(['m0','m1','m2','m3']);if(cfg.ma)cfg.mas.forEach((m,i)=>{if(m.on)ser['m'+i]=chart.addSeries(LC.LineSeries,{...LINE,color:C['m'+i],lineWidth:i===3?3:2,autoscaleInfoProvider:f=>snap?null:f()})});indic(true);legend()}
 /* under the price: the hour bands carried down, and a name with the values */
 const under=names=>{const vs=[view('bottom',(c,W,Ht)=>{const v=visible(W);if(!v||(X(v[0]+H)-X(v[0]))*.7<7)return;c.globalAlpha=.1;for(const h of hoursIn(...v)){c.fillStyle=C[h.r];c.fillRect(X(h.s),0,X(h.e)-X(h.s),Ht)}}),
   view('top',c=>{c.font='700 13px Figtree, sans-serif';c.textBaseline='top';let x=8;for(const[k,n,q,f]of names){const y=val[k]&&val[k][spot()],s=n+(y===undefined?'':' '+(f?f(y):y.toFixed(1))),w=c.measureText(s).width;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,5,w+8,18);c.globalAlpha=1;c.fillStyle=C[q]||(y<0?C.down:C.up);c.fillText(s,x,7);x+=w+14}})];
   return{paneViews:()=>vs,updateAllViews(){}}};
-const btc=x=>(x>=1e4?(x/1e3).toFixed(1)+'K':x>=100?usd(x):x.toFixed(x<10?2:1))+' BTC';
+const btc=x=>(x>=1e6?(x/1e6).toFixed(2)+'M':x>=1e4?(x/1e3).toFixed(1)+'K':x>=100?usd(x):x.toFixed(x<10?2:1))+' BTC';
 function buildSub(){
   drop(['vol','vavg','rsi','hist','macd','sig']);const F={priceFormat:{type:'price',precision:1,minMove:.1}},add=(T,o,p)=>chart.addSeries(T,{...LINE,...F,...o},p);
   if(cfg.vol){const p=chart.panes().length,o={priceFormat:{type:'volume'}};ser.vol=add(LC.HistogramSeries,{...o,base:0},p);ser.vavg=add(LC.LineSeries,{...o,color:C.now,lineWidth:2},p);
@@ -355,8 +378,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}
 chart.subscribeCrosshairMove(p=>{
   at=p.logical===undefined||!p.point?null:Math.round(p.logical);legend();
   if(p.time===undefined||!bars.length){$('read').textContent='';return}
-  const t=un(p.time),b=p.seriesData.get(candles),mid=t+step()/2,h=hoursIn(mid,mid+1)[0];
-  $('read').innerHTML='<b>'+new Date(t).toLocaleDateString('en-US',{timeZone:CT,weekday:'short',month:'short',day:'numeric'})+', '+clk(t)+'</b>'+(b&&b.open!==undefined?' &nbsp;open '+usd(b.open)+', high '+usd(b.high)+', low '+usd(b.low)+', close '+usd(b.close):'')+(h?' &nbsp;<b>'+h.r+' hour:</b> '+esc(h.ev.slice(0,3).map(e=>e.n+' '+clk(e.t)).join(', ')||'no exact event'):'');
+  const t=un(p.time),b=p.seriesData.get(candles),mid=t+step()/2,h=long()?null:hoursIn(mid,mid+1)[0];
+  $('read').innerHTML='<b>'+nameOf(t)+'</b>'+(b&&b.open!==undefined?' &nbsp;open '+usd(b.open)+', high '+usd(b.high)+', low '+usd(b.low)+', close '+usd(b.close):'')+(h?' &nbsp;<b>'+h.r+' hour:</b> '+esc(h.ev.slice(0,3).map(e=>e.n+' '+clk(e.t)).join(', ')||'no exact event'):'');
 });
 function move(h){const n=Date.now();if(h.s>n)return null;const f=t=>m5.get(Math.floor(t/(5*M))*5*M),a=f(h.s),b=h.e>n?[...m5.values()].reduce((x,y)=>y.t>x.t?y:x,{t:0}):f(h.e-1);return a&&b&&b.c?(b.c/a.o-1)*100:null}
 /* sign matrix: the rows the Sun and Moon are in now are marked */
@@ -445,7 +468,7 @@ setInterval(table,30000);
 
 /* ---------- controls ---------- */
 function controls(){
-  $('tf').innerHTML=Object.keys(TF).map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===cfg.tf)+'">'+k+'</button>').join('');
+  $('tf').innerHTML=Object.keys(TF).map(k=>'<button data-k="'+k+'" aria-label="'+TFN[k]+'" title="'+TFN[k]+'" aria-pressed="'+(k===cfg.tf)+'">'+k+'</button>').join('');
   $('pl').innerHTML=['Mars','Moon','Jupiter','Saturn','Sun','Venus','Mercury'].map(k=>'<button data-k="'+k+'" style="--c:var(--'+k+')" aria-pressed="'+cfg.pl.includes(k)+'">'+k+'</button>').join('');
   $('sunb').setAttribute('aria-pressed',cfg.sun);for(const b of $('ind').children)b.setAttribute('aria-pressed',cfg[b.dataset.k]);
   $('mas').hidden=!cfg.ma;$('mas').innerHTML=cfg.mas.map((m,i)=>'<span style="--c:var(--m'+i+')" data-i="'+i+'"><button aria-pressed="'+m.on+'"><i></i><span>'+m.n+' '+m.k+'</span><b id="mv'+i+'"></b></button><input type="number" min="2" max="'+MAX+'" value="'+m.n+'" aria-label="Period of average '+(i+1)+'"><select aria-label="Type of average '+(i+1)+'">'+['SMA','EMA'].map(k=>'<option'+(k===m.k?' selected':'')+'>'+k+'</option>').join('')+'</select></span>').join('');legend();$('gann').hidden=!cfg.gann;$('gb').value=cfg.gb;$('gp').hidden=cfg.gb!=='own';if(document.activeElement!==$('gp'))$('gp').value=cfg.gp||'';$('len').value=cfg.len;$('anc').value=cfg.anc;
@@ -465,7 +488,8 @@ $('mas').onchange=e=>{const m=maOf(e);if(m&&e.target.tagName==='INPUT')e.target.
 const viewTwo=()=>{home=viewTwo;look(anchors()[1]-H,Date.now()+4*H)};
 $('vToday').onclick=()=>ready&&viewToday();
 $('vTwo').onclick=()=>ready&&viewTwo();
-$('zIn').onclick=()=>zoom(.6);$('zOut').onclick=()=>zoom(1/.6);$('zReset').onclick=()=>{if(ready){dragging(false);home();sizes()}};
+$('zIn').onclick=()=>zoom(.6);$('zOut').onclick=()=>zoom(1/.6);$('zSnap').onclick=()=>{if(!ready)return;dragging(false);if(atSnap()&&chart.priceScale('right').options().autoScale)home();else toSnap()};
+$('zReset').onclick=()=>{if(ready){dragging(false);home();sizes()}};
 /* trackpad pinch arrives as a wheel event with ctrl held */
 $('chart').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();e.stopPropagation();zoom(Math.exp(Math.max(-50,Math.min(50,e.deltaY))*.01),e.clientX-$('chart').getBoundingClientRect().left)},{capture:true,passive:false});
 /* drag to zoom: one drag, then the chart pans again */
