@@ -42,6 +42,7 @@ label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:15px}
 #mas{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 6px}#mas>span{display:flex;gap:4px}
 #mas button{text-align:left;font-variant-numeric:tabular-nums}#mas i{display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:7px}#mas b{font-weight:400;margin-left:6px}
 #mas input{width:68px;cursor:text}
+#gs{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:8px;margin:10px 0 6px}#gs>div{border:1px solid var(--k);border-radius:10px;padding:7px 12px;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}#gs .g{--k:var(--rise)}#gs .s{--k:var(--set)}#gs h3{margin:0;font:700 14px/1.4 Figtree,sans-serif;color:var(--k)}#gs b{font-size:16px}#gs small{display:block;font-size:13px;color:var(--mute)}
 #gann{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 6px;font-size:15px;font-variant-numeric:tabular-nums}#gann input{width:120px;cursor:text}#gt{color:var(--mute)}#gt b{color:var(--ink)}
 #drag{position:absolute;inset:0;z-index:6;cursor:crosshair;touch-action:none}#drag i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 22%,transparent);border:solid var(--acc);border-width:0 2px}
 #chart{height:calc(clamp(420px,58vh,820px) + var(--subs,0)*80px);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
@@ -88,6 +89,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <div id="quiet" role="group" aria-label="Quiet windows"></div>
 <div id="mas" role="group" aria-label="Moving averages" hidden></div>
 <div id="gann" role="group" aria-label="Gann levels" hidden><label>Gann from <select id="gb"><option value="open">Today's open</option><option value="high">Yesterday's high</option><option value="low">Yesterday's low</option><option value="own">My price</option></select></label><input type="number" id="gp" min="1" step="any" placeholder="Price" aria-label="Your Gann base price" hidden><span id="gt"></span></div>
+<div id="gs" role="group" aria-label="Latest sunrise and sunset hours"><div class="g"></div><div class="s"></div></div>
 <div id="read"></div>
 <div id="chart"><div id="msg"></div><div id="drag" hidden><i hidden></i></div></div>
 <div class="orb"><div class="n"><span id="nT"></span><b id="nV"></b><span id="nS"></span></div><div class="p"><span id="pT"></span><b id="pV"></b><span id="pS"></span></div><div><span>Today against yesterday</span><b id="cV"></b><span id="cS"></span></div></div>
@@ -165,10 +167,9 @@ function range(a){
 }
 let orbs=[null,null],drawn=[];
 const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)];
-  /* on the chart: always the last two that have started, so before today's opens the one from two days ago stays up */
-  const z=cfg.anc==='utc'?b-D:zoned(...addDays(today(),-2),8,30,CT);
+  /* on the chart: always the last three that have started, so before today's opens it reaches back one more day */
   drawn=[[orbs[0],'now','Today'],[orbs[1],'prev','Yesterday']].filter(([r])=>r&&!r.wait);
-  if(drawn.length<2){const o=range(z);if(o)drawn.push([o,'mute',new Date(z).toLocaleDateString('en-US',{timeZone:cfg.anc==='utc'?'UTC':CT,weekday:'long'})])}
+  for(let i=2;i<4&&drawn.length<3;i++){const z=cfg.anc==='utc'?a-i*D:zoned(...addDays(today(),-i),8,30,CT),o=range(z);if(o)drawn.push([o,'mute',new Date(z).toLocaleDateString('en-US',{timeZone:cfg.anc==='utc'?'UTC':CT,weekday:'long'})])}
   gannSet()};
 /* ---------- Gann: Square of Nine. A full turn (360 degrees) adds 2 to the square root of the price, as on the Astro degrees desk ---------- */
 let gl=[],gname='';
@@ -282,7 +283,7 @@ async function load(keep){
     const r=keep&&ts.getVisibleLogicalRange();
     if(keep&&bars.length){const m=new Map(bars.map(x=>[x.t,x]));for(const x of a)m.set(x.t,x);bars=fill([...m.values()].filter(x=>x.o!==undefined).sort((x,y)=>x.t-y.t))}else{bars=fill(old.concat(a));pre=null;noOlder=false}
     m5=new Map(b.map(x=>[x.t,x]));setOrbs();put();ready=true;if(r)ts.setVisibleLogicalRange(r);else viewToday();if(!pre)reserve(g);
-    $('price').textContent='$'+usd(bars[bars.length-1].c);$('live').textContent='Connecting';tick();table();connect(g);
+    $('price').textContent='$'+usd(bars[bars.length-1].c);$('live').textContent='Connecting';tick();table();goldShadow();connect(g);
   }catch(e){if(g===gen){$('live').textContent='Can’t reach prices, trying again';setTimeout(()=>g===gen&&load(keep),5000)}}
 }
 async function reserve(g){try{const a=await get(cfg.tf,bars[0].t-1);if(g===gen){pre=a;noOlder=!a.length;indic(true)}}catch(e){setTimeout(()=>g===gen&&reserve(g),5000)}}
@@ -387,7 +388,19 @@ const HX=[['Sun','Clear direction; trend shows itself and tests the highs','Tren
 ['Saturn','Slow and orderly; support and resistance hold','Heavy; sellers press, rallies get capped, or price goes flat','Saturday','Tuesday']];
 /* 0 by day, 1 by night, judged at the middle of the hour */
 const night=h=>{const m=(h.s+h.e)/2,[a,b]=sunDay(ymdOf(m,CT));return m>=a.e&&m<b.s?0:1};
+/* golden hour: the planetary hour that began at the latest sunrise; shadow hour: the one that began at the latest sunset */
+function goldShadow(){
+  const n=Date.now(),d=today(),t=ymdStr(d);
+  for(const[k,q,name]of[['rise','.g','Golden hour'],['set','.s','Shadow hour']]){
+    const at=[-1,0].map(i=>sunDay(addDays(d,i)).find(u=>u.k===k)).map(u=>k==='rise'?u.e:u.s).filter(x=>x<=n).pop();
+    const h=[-1,0].flatMap(i=>hoursOf(addDays(d,i))).find(h=>Math.abs(h.s-at)<2*M),e=$('gs').querySelector(q);
+    if(!h){e.innerHTML='<h3>'+name+'</h3><small>Working it out</small>';continue}
+    const m=move(h),on=n<h.e;
+    e.innerHTML='<h3>'+name+(on?', now':'')+'</h3><b style="color:var(--'+h.r+')">'+h.r+'</b> '+(ymdStr(ymdOf(h.s,CT))===t?'today':'yesterday')+', '+clk(h.s)+' to '+clk(h.e)+(m===null?'':'<br>BTC <span class="'+(m>=0?'up':'dn')+'">'+pct(m)+'</span>'+(on?' so far':''))+'<small>'+HX.find(r=>r[0]===h.r)[k==='rise'?1:2]+'</small>';
+  }
+}
 function hourMatrix(){
+  goldShadow();
   const n=Date.now(),d=today(),hs=[-1,0,1].flatMap(i=>hoursOf(addDays(d,i))).sort((a,b)=>a.s-b.s),c=hs.find(h=>n>=h.s&&n<h.e),x=c&&hs.find(h=>h.s>=c.e-M),i=c?night(c):-1,say=h=>{const k=night(h);return h.r+' hour after '+(k?'sunset':'sunrise')},of=h=>HX.find(r=>r[0]===h.r)[1+night(h)];
   $('hx').tBodies[0].innerHTML=HX.map(r=>{const on=c&&c.r===r[0],cell=k=>'<td'+(on&&i===k?' class="on"><b>Now</b>':'>')+r[1+k]+'<small>First hour on '+r[3+k]+'</small></td>';return'<tr class="'+(on?'cur':'')+'"><td style="color:var(--'+r[0]+')">'+r[0]+'</td>'+cell(0)+cell(1)+'</tr>'}).join('');
   $('hxnow').innerHTML=c?'Now: <b>'+say(c)+'</b>, until '+clk(c.e)+'. '+of(c)+'.'+(x?' Next: <b>'+say(x)+'</b>. '+of(x)+'.':''):'Working out the hours';
