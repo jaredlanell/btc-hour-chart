@@ -163,8 +163,13 @@ function range(a){
   if(!r.forming)for(let t=end;t<a+D&&t+5*M<=now;t+=5*M){const b=m5.get(t);if(!b)continue;if(b.c>hi||b.c<lo){r.brk={t:t+5*M,up:b.c>hi};break}}
   return r;
 }
-let orbs=[null,null];
-const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)];gannSet()};
+let orbs=[null,null],drawn=[];
+const setOrbs=()=>{const[a,b]=anchors();orbs=[range(a),range(b)];
+  /* on the chart: always the last two that have started, so before today's opens the one from two days ago stays up */
+  const z=cfg.anc==='utc'?b-D:zoned(...addDays(today(),-2),8,30,CT);
+  drawn=[[orbs[0],'now','Today'],[orbs[1],'prev','Yesterday']].filter(([r])=>r&&!r.wait);
+  if(drawn.length<2){const o=range(z);if(o)drawn.push([o,'mute',new Date(z).toLocaleDateString('en-US',{timeZone:cfg.anc==='utc'?'UTC':CT,weekday:'long'})])}
+  gannSet()};
 /* ---------- Gann: Square of Nine. A full turn (360 degrees) adds 2 to the square root of the price, as on the Astro degrees desk ---------- */
 let gl=[],gname='';
 function gannSet(){
@@ -208,8 +213,8 @@ function back(c,W,Ht){
   if(per*.7>=7)for(const h of hoursIn(...v)){const a=X(h.s),b=X(h.e);c.globalAlpha=.1;c.fillStyle=C[h.r];c.fillRect(a,0,b-a,Ht)}
   const box=(r,k,end)=>{if(!r||r.wait)return;const a=X(r.a),m=X(Math.min(r.end,end)),b=X(end),y=candles.priceToCoordinate(r.hi),z=candles.priceToCoordinate(r.lo);if(y===null||z===null)return;
     c.fillStyle=C[k];c.globalAlpha=.1;c.fillRect(a,y,b-a,z-y);c.globalAlpha=.24;c.fillRect(a,y,m-a,z-y);
-    c.globalAlpha=1;c.strokeStyle=C[k];c.lineWidth=1.5;c.setLineDash(k==='prev'?[6,4]:[]);for(const q of [y,z]){c.beginPath();c.moveTo(a,q);c.lineTo(b,q);c.stroke()}c.setLineDash([])};
-  const[a0]=anchors();box(orbs[1],'prev',a0+D);box(orbs[0],'now',a0+D);c.globalAlpha=1;
+    c.globalAlpha=1;c.strokeStyle=C[k];c.lineWidth=1.5;c.setLineDash(k==='prev'?[6,4]:k==='mute'?[2,4]:[]);for(const q of [y,z]){c.beginPath();c.moveTo(a,q);c.lineTo(b,q);c.stroke()}c.setLineDash([])};
+  const[a0]=anchors();for(const[r,k]of[...drawn].reverse())box(r,k,a0+D);c.globalAlpha=1;
 }
 /* first light to sunrise, and sunset to last light: two lines each, with the stretch between them tinted */
 function sunsIn(t0,t1){const out=[],e=ymdStr(ymdOf(t1,CT));let d=ymdOf(t0,CT);for(let i=0;i<60;i++){out.push(...sunDay(d));if(ymdStr(d)===e)break;d=addDays(d,1)}return out}
@@ -229,7 +234,7 @@ function front(c,W,Ht){
   const v=visible(W);if(!v)return;const per=X(v[0]+H)-X(v[0]);
   /* range names, kept apart when the two ranges sit close together */
   c.font='700 13px Figtree, sans-serif';const tags=[];
-  for(const[r,k,n]of[[orbs[1],'prev','Yesterday'],[orbs[0],'now','Today']])if(r&&!r.wait)for(const[p,s,up]of[[r.hi,'high',1],[r.lo,'low',0]]){const y=candles.priceToCoordinate(p);if(y!==null)tags.push({k,s:n+' ORB '+s+' '+usd(p),y:up?y-17:y+4})}
+  for(const[r,k,n]of drawn)for(const[p,s,up]of[[r.hi,'high',1],[r.lo,'low',0]]){const y=candles.priceToCoordinate(p);if(y!==null)tags.push({k,s:n+' ORB '+s+' '+usd(p),y:up?y-17:y+4})}
   tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<17)tags[i].y=tags[i-1].y+17;
   sunLines(c,v,per,W,Ht,tags);
   c.textBaseline='top';
@@ -255,7 +260,7 @@ function front(c,W,Ht){
 const view=(z,f)=>({zOrder:()=>z,renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:c,mediaSize:s})=>{c.save();f(c,s.width,s.height);c.restore()})})});
 const views=[view('bottom',back),view('top',front)];
 candles.attachPrimitive({attached(p){redraw=p.requestUpdate},paneViews:()=>views,updateAllViews(){},
-  autoscaleInfo(i,j){if(!bars.length)return null;const e=anchors()[0]+D,t0=bars[0].t+i*step(),t1=bars[0].t+(j+1)*step(),r=orbs.filter(x=>x&&!x.wait&&t0<e&&t1>x.a);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
+  autoscaleInfo(i,j){if(!bars.length)return null;const e=anchors()[0]+D,t0=bars[0].t+i*step(),t1=bars[0].t+(j+1)*step(),r=drawn.map(x=>x[0]).filter(x=>t0<e&&t1>x.a);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
 
 /* ---------- data ---------- */
 const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
