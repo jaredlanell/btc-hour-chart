@@ -65,7 +65,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 .up{color:var(--up)}.dn{color:var(--down)}
 .note{color:var(--mute);max-width:80ch;font-size:15px}
 @media(max-width:600px){td,th{padding:8px 5px;font-size:14px}td:nth-child(2){white-space:normal}}
-#mx{table-layout:fixed}#mx th:first-child{width:24%}#mx tbody tr{cursor:default}#mx tbody tr:not(.cur):hover{background:none}#mx td{white-space:normal}#mx small{color:var(--ink);font-weight:600}
+#mx,#hx{table-layout:fixed}:is(#mx,#hx) th:first-child{width:24%}:is(#mx,#hx) tbody tr{cursor:default}:is(#mx,#hx) tbody tr:not(.cur):hover{background:none}:is(#mx,#hx) td{white-space:normal}#mx small{color:var(--ink);font-weight:600}#hx .on{box-shadow:inset 0 0 0 2px var(--acc)}#hx .on b{display:block}
 </style>
 </head>
 <body>
@@ -83,7 +83,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <button id="sunb">Sunrise and sunset</button>
 <div><button id="vToday">Today</button><button id="vTwo">Two days</button><button id="full">Full screen</button></div>
 <div role="group" aria-label="Zoom"><button id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zDrag" aria-pressed="false" title="Then drag across the chart">Drag to zoom</button><button id="zReset">Reset</button></div>
-<div id="ind" role="group" aria-label="Indicators"><button data-k="rsi">RSI</button><button data-k="macd">MACD</button><button data-k="ma">MA</button><button data-k="gann">Gann</button></div>
+<div id="ind" role="group" aria-label="Indicators"><button data-k="vol">Volume</button><button data-k="rsi">RSI</button><button data-k="macd">MACD</button><button data-k="ma">MA</button><button data-k="gann">Gann</button></div>
 </div>
 <div id="quiet" role="group" aria-label="Quiet windows"></div>
 <div id="mas" role="group" aria-label="Moving averages" hidden></div>
@@ -96,11 +96,16 @@ td small{display:block;color:var(--mute);font-size:14px}
 <p class="note" id="mxnow"></p>
 <table id="mx"><thead><tr><th>Sign</th><th>Sunrise</th><th>Sunset</th></tr></thead><tbody></tbody></table>
 <p class="note">Use the Sun's sign for the month's tone and the Moon's sign for a daily read. When the Sun is in a sign, that sign is rising at sunrise and its opposite is rising at sunset, so the sunset column blends in the opposite sign. This matrix is built from each sign's traditional traits. It hasn't been tested against price.</p>
+<h2>Planetary hours after sunrise and sunset</h2>
+<p class="note" id="hxnow"></p>
+<table id="hx"><thead><tr><th>Planet</th><th>After sunrise</th><th>After sunset</th></tr></thead><tbody></tbody></table>
+<p class="note">Read the sunrise column for any hour between sunrise and sunset, and the sunset column for any hour of the night. The reading is strongest in the first hour, right after the Sun rises or sets; the small line names the day that happens. By tradition the Sun, Jupiter and Saturn work better by day, and the Moon, Venus and Mars better by night. Mercury goes either way. These meanings come from each planet's traditional traits. They haven't been tested against price.</p>
 <h2>Today's hours</h2>
 <table><thead><tr><th>Hour</th><th>Chicago time</th><th>What happens in it</th><th>BTC move</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="note">Click a row to jump to it on the chart. Each hour is named after its biggest event: US data and Fed news first, then the stock open and close, planet and Moon events, Fortuna, other market clocks, and last a planet rising, setting, or at its highest or lowest. The Lot of Fortune uses the day formula while the Sun is up and the night formula after sunset.</p>
 <p class="note">The gold pair of lines marks sunrise in Chicago: it begins at first light (civil dawn) and ends when the Sun comes up. The pink pair marks sunset: it begins when the Sun goes down and ends at last light (civil dusk).</p>
 <p class="note">Quiet windows are Saturn hours, traditionally slow, with no exact planet or Moon aspect, sign change, US data or stock bell in them, and no US data or stock bell in the hour before. They read as strongest when the Moon is void of course throughout. This is astrology tradition, not a measured forecast of calm. Click one to see it on the chart.</p>
+<p class="note">Volume is how much Bitcoin traded on Binance in each candle: green if price closed up, red if down. The line is its 20-candle average. The newest bar starts small and grows until its candle closes.</p>
 <p class="note">RSI uses 14 candles and MACD uses 12, 26 and 9. They and the moving averages are worked out from the candle size you picked, and the newest value moves until its candle closes. Scroll or pinch to zoom, and drag the chart to move it.</p>
 <p class="note">Gann levels use the Square of Nine, a number spiral in which each full turn (360°) adds 2 to the square root of price. The lines sit 45° and 90° above and below the base price you choose, then every 180°, going further out if price runs past them. "Today's open" is the price when the opening range starts, or yesterday's until then. Dashed lines are half and full turns; dotted ones are 45° and 90°. This is trading tradition, not a tested signal.</p>
 <p class="note">Over 3 years of Bitcoin prices, planetary hours did not predict direction or bigger moves. Use them as times to look, and let the opening range and price decide. Prices are Binance BTC/USDT. This is for information only, not financial advice.</p>
@@ -113,7 +118,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 {
 const $=i=>document.getElementById(i),M=6e4,TF={'1m':1,'5m':5,'15m':15,'1h':60};
 const REST='https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT',WS='wss://data-stream.binance.vision/stream?streams=';
-let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true,rsi:false,macd:false,ma:false,mas:null,gann:false,gb:'open',gp:null};
+let cfg={tf:'5m',pl:['Mars','Moon','Jupiter','Saturn'],len:30,anc:'ny',sun:true,vol:false,rsi:false,macd:false,ma:false,mas:null,gann:false,gb:'open',gp:null};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('btchour.cfg')||'{}'))}catch(e){}
 const MA0=[[9,'EMA'],[21,'EMA'],[50,'SMA'],[200,'SMA']],MAX=400;
 cfg.mas=MA0.map(([n,k],i)=>{const o=(cfg.mas||[])[i]||{};return{on:o.on!==false,n:o.n>=2&&o.n<=MAX?Math.round(o.n):n,k:o.k==='SMA'||o.k==='EMA'?o.k:k}});
@@ -189,7 +194,7 @@ function gannLines(c,W,Ht){
 /* ---------- hours, worked out a day at a time so the page never stalls ---------- */
 const queue=[];let working=false;
 function hoursOf(d){const k=ymdStr(d);if(dayCache[k])return dayCache[k];if(!queue.some(q=>ymdStr(q)===k)){queue.push(d);work()}return[]}
-function work(){if(working)return;working=true;setTimeout(()=>{const d=queue.pop();if(d)skyDay(d);working=false;redraw();if(queue.length)work();else table()},15)}
+function work(){if(working)return;working=true;setTimeout(()=>{const d=queue.pop();if(d)skyDay(d);working=false;redraw();if(queue.length)work();else{table();hourMatrix()}},15)}
 function hoursIn(t0,t1){const out=[];let d=addDays(ymdOf(t0,CT),-1);const e=ymdStr(ymdOf(t1,CT));for(let i=0;i<40;i++){out.push(...hoursOf(d));if(ymdStr(d)===e)break;d=addDays(d,1)}return out.filter(h=>h.e>t0&&h.s<t1&&cfg.pl.includes(h.r))}
 const evName=h=>h.ev.length?h.ev[0].n:'No exact event';
 
@@ -253,7 +258,7 @@ candles.attachPrimitive({attached(p){redraw=p.requestUpdate},paneViews:()=>views
   autoscaleInfo(i,j){if(!bars.length)return null;const e=anchors()[0]+D,t0=bars[0].t+i*step(),t1=bars[0].t+(j+1)*step(),r=orbs.filter(x=>x&&!x.wait&&t0<e&&t1>x.a);return r.length?{priceRange:{minValue:Math.min(...r.map(x=>x.lo)),maxValue:Math.max(...r.map(x=>x.hi))}}:null}});
 
 /* ---------- data ---------- */
-const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
+const row=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}),cd=b=>b.o===undefined?{time:cs(b.t)}:{time:cs(b.t),open:b.o,high:b.h,low:b.l,close:b.c};
 async function get(tf,end){const r=await fetch(REST+'&interval='+tf+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)throw Error('Binance answered '+r.status);return(await r.json()).map(row)}
 function fill(a){const s=step(),o=[];for(const b of a){while(o.length&&b.t-o[o.length-1].t>s)o.push({t:o[o.length-1].t+s});o.push(b)}return o}
 function future(){const l=bars[bars.length-1].t,s=step(),n=Math.min(2600,Math.ceil(42*H/s)),g=[];for(let i=1;i<=n;i++)g.push({time:cs(l+i*s)});ghost.setData(g)}
@@ -279,7 +284,7 @@ async function reserve(g){try{const a=await get(cfg.tf,bars[0].t-1);if(g===gen){
 function connect(g){
   if(ws){ws.onclose=ws.onmessage=null;ws.close()}
   const w=ws=new WebSocket(WS+[...new Set([cfg.tf,'5m'])].map(x=>'btcusdt@kline_'+x).join('/'));lastMsg=Date.now();
-  w.onmessage=e=>{if(g!==gen)return;lastMsg=Date.now();const k=JSON.parse(e.data).data.k,b={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c};
+  w.onmessage=e=>{if(g!==gen)return;lastMsg=Date.now();const k=JSON.parse(e.data).data.k,b={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v};
     if(k.i==='5m')m5.set(b.t,b);
     if(k.i===cfg.tf){const l=bars[bars.length-1];if(b.t===l.t)bars[bars.length-1]=b;else if(b.t===l.t+step())bars.push(b);else if(b.t>l.t)return load(true);else return;
       candles.update(cd(b));if(b.t!==l.t)future();indic()}
@@ -302,11 +307,11 @@ let ser={},val={},at=null;
 const spot=()=>at!==null&&bars[at]&&bars[at].o!==undefined?at:bars.length-1;
 function indic(all){
   if(!bars.length||!Object.keys(ser).length)return;
-  const v=[],ix=[];if(pre){for(const b of pre)v.push(b.c),ix.push(-1);bars.forEach((b,i)=>{if(b.o!==undefined)v.push(b.c),ix.push(i)})}
+  const v=[],q=[],ix=[];if(pre){for(const b of pre)v.push(b.c),q.push(b.v),ix.push(-1);bars.forEach((b,i)=>{if(b.o!==undefined)v.push(b.c),q.push(b.v),ix.push(i)})}
   const out={};cfg.mas.forEach((m,i)=>{if(ser['m'+i])out['m'+i]=(m.k==='EMA'?ema:sma)(v,m.n)});
-  if(ser.rsi)out.rsi=rsi(v,14);if(ser.macd)[out.macd,out.sig,out.hist]=macd(v);
+  if(ser.vol){out.vol=q;out.vavg=sma(q,20)}if(ser.rsi)out.rsi=rsi(v,14);if(ser.macd)[out.macd,out.sig,out.hist]=macd(v);
   for(const k in out){const a=val[k]=Array(bars.length);out[k].forEach((x,i)=>{if(ix[i]>=0)a[ix[i]]=x});
-    const p=i=>a[i]===undefined?{time:cs(bars[i].t)}:k==='hist'?{time:cs(bars[i].t),value:a[i],color:a[i]<0?C.down:C.up}:{time:cs(bars[i].t),value:a[i]};
+    const p=i=>a[i]===undefined?{time:cs(bars[i].t)}:k==='hist'?{time:cs(bars[i].t),value:a[i],color:a[i]<0?C.down:C.up}:k==='vol'?{time:cs(bars[i].t),value:a[i],color:bars[i].c<bars[i].o?C.down:C.up}:{time:cs(bars[i].t),value:a[i]};
     if(all)ser[k].setData(bars.map((_,i)=>p(i)));else ser[k].update(p(bars.length-1))}
   legend();
 }
@@ -316,17 +321,20 @@ const LINE={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible
 function buildMa(){drop(['m0','m1','m2','m3']);if(cfg.ma)cfg.mas.forEach((m,i)=>{if(m.on)ser['m'+i]=chart.addSeries(LC.LineSeries,{...LINE,color:C['m'+i],lineWidth:i===3?3:2})});indic(true);legend()}
 /* under the price: the hour bands carried down, and a name with the values */
 const under=names=>{const vs=[view('bottom',(c,W,Ht)=>{const v=visible(W);if(!v||(X(v[0]+H)-X(v[0]))*.7<7)return;c.globalAlpha=.1;for(const h of hoursIn(...v)){c.fillStyle=C[h.r];c.fillRect(X(h.s),0,X(h.e)-X(h.s),Ht)}}),
-  view('top',c=>{c.font='700 13px Figtree, sans-serif';c.textBaseline='top';let x=8;for(const[k,n,q]of names){const y=val[k]&&val[k][spot()],s=n+(y===undefined?'':' '+y.toFixed(1)),w=c.measureText(s).width;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,5,w+8,18);c.globalAlpha=1;c.fillStyle=C[q]||(y<0?C.down:C.up);c.fillText(s,x,7);x+=w+14}})];
+  view('top',c=>{c.font='700 13px Figtree, sans-serif';c.textBaseline='top';let x=8;for(const[k,n,q,f]of names){const y=val[k]&&val[k][spot()],s=n+(y===undefined?'':' '+(f?f(y):y.toFixed(1))),w=c.measureText(s).width;c.globalAlpha=.85;c.fillStyle=C.bg;c.fillRect(x-4,5,w+8,18);c.globalAlpha=1;c.fillStyle=C[q]||(y<0?C.down:C.up);c.fillText(s,x,7);x+=w+14}})];
   return{paneViews:()=>vs,updateAllViews(){}}};
+const btc=x=>(x>=1e4?(x/1e3).toFixed(1)+'K':x>=100?usd(x):x.toFixed(x<10?2:1))+' BTC';
 function buildSub(){
-  drop(['rsi','hist','macd','sig']);const F={priceFormat:{type:'price',precision:1,minMove:.1}},add=(T,o,p)=>chart.addSeries(T,{...LINE,...F,...o},p);
+  drop(['vol','vavg','rsi','hist','macd','sig']);const F={priceFormat:{type:'price',precision:1,minMove:.1}},add=(T,o,p)=>chart.addSeries(T,{...LINE,...F,...o},p);
+  if(cfg.vol){const p=chart.panes().length,o={priceFormat:{type:'volume'}};ser.vol=add(LC.HistogramSeries,{...o,base:0},p);ser.vavg=add(LC.LineSeries,{...o,color:C.now,lineWidth:2},p);
+    ser.vol.attachPrimitive(under([['vol','Volume','ink',btc],['vavg','Average 20','now',btc]]))}
   if(cfg.rsi){const p=chart.panes().length;ser.rsi=add(LC.LineSeries,{color:C.m3,lineWidth:2,priceFormat:{type:'price',precision:0,minMove:1},autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})},p);
     for(const y of [30,70])ser.rsi.createPriceLine({price:y,color:C.mute,lineWidth:1,lineStyle:2,axisLabelVisible:true});ser.rsi.attachPrimitive(under([['rsi','RSI 14','m3']]))}
   if(cfg.macd){const p=chart.panes().length;ser.hist=add(LC.HistogramSeries,{base:0},p);ser.macd=add(LC.LineSeries,{color:C.prev,lineWidth:2},p);ser.sig=add(LC.LineSeries,{color:C.now,lineWidth:2},p);
     ser.macd.attachPrimitive(under([['macd','MACD 12, 26','prev'],['sig','Signal 9','now'],['hist','Histogram']]))}
-  $('chart').style.setProperty('--subs',cfg.rsi+cfg.macd);sizes();indic(true);
+  $('chart').style.setProperty('--subs',cfg.vol+cfg.rsi+cfg.macd);sizes();indic(true);
 }
-function sizes(){chart.panes().forEach((p,i)=>{p.setStretchFactor(i?1:3);if(i)p.priceScale('right').applyOptions({scaleMargins:i===1&&cfg.rsi?{top:.06,bottom:.06}:{top:.2,bottom:.08},borderColor:C.line})})}
+function sizes(){chart.panes().forEach((p,i)=>{p.setStretchFactor(i?1:3);if(i)p.priceScale('right').applyOptions({scaleMargins:i===1&&cfg.vol?{top:.25,bottom:0}:i===1+cfg.vol&&cfg.rsi?{top:.06,bottom:.06}:{top:.2,bottom:.08},borderColor:C.line})})}
 
 /* ---------- zoom ---------- */
 const bar=x=>{const a=ts.logicalToCoordinate(0);return(x-a)/(ts.logicalToCoordinate(1)-a)};   /* pixels to candle number */
@@ -364,6 +372,22 @@ function matrix(){
   $('mx').tBodies[0].innerHTML=MX.map((r,j)=>'<tr class="'+(j===s||j===m?'cur':'')+'"><td>'+String.fromCodePoint(0x2648+j)+VS+' '+SIGNS[j]+(j===s?'<small>Sun is here</small>':'')+(j===m?'<small>Moon is here</small>':'')+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
   $('mxnow').innerHTML='Next is <b>'+(i?'sunset':'sunrise')+'</b> at '+clk(x.t)+'. Sun in '+SIGNS[s]+': '+MX[s][i].toLowerCase()+'. Moon in '+SIGNS[xm]+(xm===m?'':' by then')+': '+MX[xm][i].toLowerCase()+'.';
 }
+/* planetary hour matrix: planet, after sunrise, after sunset, then the days it rules the first hour after each */
+const HX=[['Sun','Clear direction; trend shows itself and tests the highs','Trend loses its leader; the day\u2019s move fades or stalls','Sunday','Wednesday'],
+['Moon','Restless and choppy; quick mood swings, no follow-through','Moves in waves; swings back and forth, dips get bought','Monday','Thursday'],
+['Mars','Sharp, forced breakout; spikes, overshoots and stop runs','Fast but cleaner push; momentum that can carry','Tuesday','Friday'],
+['Mercury','Quick flips on headlines; busy two-way trade','False signals and fakeouts; small, jumpy candles','Wednesday','Saturday'],
+['Jupiter','Expansion upward; rallies stretch, dips stay shallow','Optimism runs on less fuel; drifts up, then overreaches','Thursday','Sunday'],
+['Venus','Gentle and agreeable; mild lift, narrow range','Settles into balance; smooth drift back to the middle','Friday','Monday'],
+['Saturn','Slow and orderly; support and resistance hold','Heavy; sellers press, rallies get capped, or price goes flat','Saturday','Tuesday']];
+/* 0 by day, 1 by night, judged at the middle of the hour */
+const night=h=>{const m=(h.s+h.e)/2,[a,b]=sunDay(ymdOf(m,CT));return m>=a.e&&m<b.s?0:1};
+function hourMatrix(){
+  const n=Date.now(),d=today(),hs=[-1,0,1].flatMap(i=>hoursOf(addDays(d,i))).sort((a,b)=>a.s-b.s),c=hs.find(h=>n>=h.s&&n<h.e),x=c&&hs.find(h=>h.s>=c.e-M),i=c?night(c):-1,say=h=>{const k=night(h);return h.r+' hour after '+(k?'sunset':'sunrise')},of=h=>HX.find(r=>r[0]===h.r)[1+night(h)];
+  $('hx').tBodies[0].innerHTML=HX.map(r=>{const on=c&&c.r===r[0],cell=k=>'<td'+(on&&i===k?' class="on"><b>Now</b>':'>')+r[1+k]+'<small>First hour on '+r[3+k]+'</small></td>';return'<tr class="'+(on?'cur':'')+'"><td style="color:var(--'+r[0]+')">'+r[0]+'</td>'+cell(0)+cell(1)+'</tr>'}).join('');
+  $('hxnow').innerHTML=c?'Now: <b>'+say(c)+'</b>, until '+clk(c.e)+'. '+of(c)+'.'+(x?' Next: <b>'+say(x)+'</b>. '+of(x)+'.':''):'Working out the hours';
+}
+hourMatrix();setInterval(hourMatrix,30000);
 matrix();setInterval(matrix,30000);
 let listed=[];
 function table(){
