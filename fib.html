@@ -63,8 +63,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 {
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mod=(a,b)=>((a%b)+b)%b;
 const FIB=[3,5,8,13,21,34,55,89,144,233,377],CO=[180,360,666],R=[.382,.5,.618,1,1.618];
-const TF={'1s':[1e3,60,'second'],'15s':[15e3,60,'second',15],'1m':[6e4,60,'minute'],'5m':[3e5,300,'minute',5],'15m':[9e5,900,'minute',15],'1h':[36e5,3600,'hour'],'4h':[144e5,3600,'hour',4],'1D':[864e5,86400,'day'],'1W':[6048e5,86400,'week'],'1M':[26298e5,86400,'month']};
-const fine=(t=S.tf)=>t=='1s'||t=='15s';
+const TF={'15s':[15e3,60,'second',15],'1m':[6e4,60,'minute'],'5m':[3e5,300,'minute',5],'15m':[9e5,900,'minute',15],'1h':[36e5,3600,'hour'],'4h':[144e5,3600,'hour',4],'1D':[864e5,86400,'day'],'1W':[6048e5,86400,'week'],'1M':[26298e5,86400,'month']};
+const fine=(t=S.tf)=>t=='15s';
 const S={tf:'1m',dir:'both',a:Math.floor(Date.now()/1e3)*1e3,co:true,fl:false,fol:true};
 let C=[],marks=[],src='binance',tick=null,okAt=0,down=false,apx=null,gen=0,tapping=false,lines=[],alerted=new Set(),priceWas=null,retryBin=0,timer,cbCoarse=false;
 /* ---- Chicago time ---- */
@@ -147,7 +147,7 @@ TS.subscribeVisibleLogicalRangeChange(r=>{if(!r||!C.length)return;const z=C.leng
 let hov=null;ch.subscribeCrosshairMove(p=>{hov=p.time?p.time*1e3:null;read()});
 ch.subscribeClick(p=>{if(!tapping)return;if(!p.time){$('note').hidden=false;$('note').textContent='That spot has no candle. Tap on a candle to set the anchor.';return}arm(false);setA(p.time*1e3)});
 const arm=v=>{tapping=v;$('tap').setAttribute('aria-pressed',v);$('note').hidden=!v;$('note').textContent=v?'Tap any candle to make its start time the anchor.':'';if(!v)coarse()};
-const coarse=()=>{if(tapping)return;const c=fine()&&cbCoarse;$('note').hidden=!c;if(c)$('note').textContent='The Coinbase backup has no '+(S.tf=='15s'?'15':'1')+'-second candles, so the chart shows 1-minute candles. Marks still count in '+(S.tf=='15s'?'15-second steps.':'seconds.')};
+const coarse=()=>{if(tapping)return;const c=fine()&&cbCoarse;$('note').hidden=!c;if(c)$('note').textContent='The Coinbase backup has no 15-second candles, so the chart shows 1-minute candles. Marks still count in 15-second steps.'};
 function read(){const c=(hov&&C[find(hov)])||C.at(-1);if(!c)return;$('ro').innerHTML=`${ft(c.t)} · O <b>${usd(c.o)}</b> H <b>${usd(c.h)}</b> L <b>${usd(c.l)}</b> C <b class="${c.c>=c.o?'up':'dn'}">${usd(c.c)}</b> Vol <b>${c.v.toLocaleString('en-US',{maximumFractionDigits:2})}</b> BTC`}
 function overlay(){for(const l of lines)cs.removePriceLine(l);lines=[];lv=[];if(apx!=null){lines.push(cs.createPriceLine({price:apx,color:'#ffffff',lineWidth:1,lineStyle:0,title:'ANCHOR',axisLabelVisible:true}));
   if(S.fl){const i=find(S.a),k=C.slice(Math.max(0,i));if(S.a<=Date.now()&&k.length){const h=Math.max(apx,...k.map(c=>c.h)),l=Math.min(apx,...k.map(c=>c.l));for(const r of R){if(h>apx)lv.push({r,p:apx+(h-apx)*r,s:1});if(l<apx)lv.push({r,p:apx-(apx-l)*r,s:-1})}for(const v of lv)lines.push(cs.createPriceLine({price:v.p,color:v.s>0?'#f0b90b':'#a78bfa',lineWidth:1,lineStyle:2,title:`Fib ${v.s<0?'−':''}${v.r==1?'1.0':v.r}`,axisLabelVisible:true}))}}}
@@ -178,7 +178,7 @@ function moon(now){if(!ar||now>=ar.n.t)ar=arcs(now+500);if(!fz||now>fz.t+18e5)fz
 /* ---- saved anchors ---- */
 const db=new Promise((y,n)=>{const r=indexedDB.open('btcfib',1);r.onupgradeneeded=()=>r.result.createObjectStore('anchors',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}),q=async(m,f)=>{const s=(await db).transaction('anchors',m).objectStore('anchors');return new Promise((y,n)=>{const r=f(s);r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)})};
 let saved=[];const err=m=>{$('se').hidden=!m;$('se').textContent=m||''};
-async function list(){try{saved=(await q('readonly',s=>s.getAll())).sort((a,b)=>b.id-a.id);$('sv').innerHTML=saved.map(x=>`<li><button data-l="${x.id}"><b>${E(x.name)}</b><small>${ft(x.a,fine(x.tf)||x.a%6e4>0)} · ${E(x.tf)} · ${{back:'backward',both:'both',fwd:'forward'}[x.dir]}</small></button><button data-x="${x.id}" aria-label="Delete ${E(x.name)}">✕</button></li>`).join('')||'<li class="e">No saved anchors yet. Name the current one above and press Save.</li>'}catch{err('Saved anchors could not be opened in this browser.')}}
+async function list(){try{saved=(await q('readonly',s=>s.getAll())).map(x=>TF[x.tf]?x:{...x,tf:'15s'}).sort((a,b)=>b.id-a.id);$('sv').innerHTML=saved.map(x=>`<li><button data-l="${x.id}"><b>${E(x.name)}</b><small>${ft(x.a,fine(x.tf)||x.a%6e4>0)} · ${E(x.tf)} · ${{back:'backward',both:'both',fwd:'forward'}[x.dir]}</small></button><button data-x="${x.id}" aria-label="Delete ${E(x.name)}">✕</button></li>`).join('')||'<li class="e">No saved anchors yet. Name the current one above and press Save.</li>'}catch{err('Saved anchors could not be opened in this browser.')}}
 /* ---- actions ---- */
 const up=()=>document.scrollingElement.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 function change(o,top){const tf=o.tf&&o.tf!=S.tf;Object.assign(S,o);if(tf){ch.applyOptions({timeScale:{tickMarkFormatter:tick0()}});C=[];cs.setData([]);vs.setData([]);apx=null}build();lastNx=0;beat();status();load(true,true);if(top)up()}
