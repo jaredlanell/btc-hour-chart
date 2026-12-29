@@ -63,7 +63,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 {
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mod=(a,b)=>((a%b)+b)%b;
 const FIB=[3,5,8,13,21,34,55,89,144,233,377],CO=[180,360,666],R=[.382,.5,.618,1,1.618];
-const TF={'1s':[1e3,60,'second'],'1m':[6e4,60,'minute'],'5m':[3e5,300,'minute',5],'15m':[9e5,900,'minute',15],'1h':[36e5,3600,'hour'],'4h':[144e5,3600,'hour',4],'1D':[864e5,86400,'day'],'1W':[6048e5,86400,'week'],'1M':[26298e5,86400,'month']};
+const TF={'1s':[1e3,60,'second'],'15s':[15e3,60,'second',15],'1m':[6e4,60,'minute'],'5m':[3e5,300,'minute',5],'15m':[9e5,900,'minute',15],'1h':[36e5,3600,'hour'],'4h':[144e5,3600,'hour',4],'1D':[864e5,86400,'day'],'1W':[6048e5,86400,'week'],'1M':[26298e5,86400,'month']};
+const fine=(t=S.tf)=>t=='1s'||t=='15s';
 const S={tf:'1m',dir:'both',a:Math.floor(Date.now()/1e3)*1e3,co:true,fl:false,fol:true};
 let C=[],marks=[],src='binance',tick=null,okAt=0,down=false,apx=null,gen=0,tapping=false,lines=[],alerted=new Set(),priceWas=null,retryBin=0,timer,cbCoarse=false;
 /* ---- Chicago time ---- */
@@ -71,7 +72,7 @@ const DF=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'
 const pt=ms=>{const o={};for(const x of DF.formatToParts(ms))o[x.type]=+x.value;return o};
 const utc=(y,mo,d,h,mi,s)=>{const w=Date.UTC(y,mo-1,d,h,mi,s);let g=w;for(let i=0;i<3;i++){const p=pt(g);g+=w-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}return g};
 const hms=(p,s)=>p2(p.hour)+':'+p2(p.minute)+(s?':'+p2(p.second):'');
-const ft=(ms,s=S.tf=='1s')=>{const p=pt(ms),y=p.year!=pt(Date.now()).year;return`${MN[p.month-1]} ${p.day}${y?' '+p.year:''}, ${hms(p,s)} CT`};
+const ft=(ms,s=fine())=>{const p=pt(ms),y=p.year!=pt(Date.now()).year;return`${MN[p.month-1]} ${p.day}${y?' '+p.year:''}, ${hms(p,s)} CT`};
 const addMo=(ms,n)=>{const p=pt(ms),t=p.year*12+p.month-1+n,y=Math.floor(t/12),m=mod(t,12)+1,dim=new Date(Date.UTC(y,m,0)).getUTCDate();return utc(y,m,Math.min(p.day,dim),p.hour,p.minute,p.second)};
 const at=n=>S.tf=='1M'?addMo(S.a,n):S.a+n*TF[S.tf][0];
 const usd=x=>(x<0?'−':'')+'$'+Math.round(Math.abs(x)).toLocaleString('en-US'),lb=n=>n?(n>0?'+':'−')+Math.abs(n):'ANCHOR';
@@ -82,25 +83,28 @@ const rel=(t,now)=>t>now?'in '+clk(t-now):ago(now-t);
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(8000),cache:'no-store'});if(!r.ok)throw Error('code '+r.status);return r.json()};
 const bin=async q=>{let e;for(const h of['https://data-api.binance.vision','https://api.binance.com'])try{return await get(h+'/api/v3/'+q)}catch(x){e=x}throw e};
 const iv=()=>({'1D':'1d','1W':'1w'}[S.tf]||S.tf),K=a=>a.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
-const nextOpen=t=>{if(S.tf=='1M'){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}return t+(S.tf=='1s'&&cbCoarse?6e4:TF[S.tf][0])};
-const bucket=t=>{if(S.tf=='1M'){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)}const w=S.tf=='1W'?345600000:0,b=S.tf=='1s'?6e4:TF[S.tf][0];return Math.floor((t-w)/b)*b+w};
-const agg=a=>{const o=[];for(const k of a){const b=bucket(k.t),z=o.at(-1);if(z&&z.t==b){z.h=Math.max(z.h,k.h);z.l=Math.min(z.l,k.l);z.c=k.c;z.v+=k.v}else o.push({...k,t:b})}return o};
+const nextOpen=t=>{if(S.tf=='1M'){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}return t+(fine()&&cbCoarse?6e4:TF[S.tf][0])};
+const bucket=t=>{if(S.tf=='1M'){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)}const w=S.tf=='1W'?345600000:0,b=fine()?6e4:TF[S.tf][0];return Math.floor((t-w)/b)*b+w};
+const agg=(a,f=bucket)=>{const o=[];for(const k of a){const b=f(k.t),z=o.at(-1);if(z&&z.t==b){z.h=Math.max(z.h,k.h);z.l=Math.min(z.l,k.l);z.c=k.c;z.v+=k.v}else o.push({...k,t:b})}return o};
+/* Binance has no 15-second candles, so they are built from its 1-second ones */
+const b15=t=>Math.floor(t/15e3)*15e3;
+async function s15(start,end=Date.now()){const p=[];for(let t=b15(start);t<=end;t+=1e6)p.push(bin(`klines?symbol=BTCUSDT&interval=1s&startTime=${t}&endTime=${Math.min(end,t+999999)}&limit=1000`));return agg((await Promise.all(p)).flatMap(K),b15)}
 async function cb(start,pages,end=Date.now()){const g=TF[S.tf][1]*1e3,m=new Map();let e=end;for(let i=0;i<pages&&e>start;i++){const s=Math.max(start,e-299*g);for(const k of await get(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${g/1e3}&start=${new Date(s).toISOString()}&end=${new Date(e).toISOString()}`))m.set(k[0]*1e3,{t:k[0]*1e3,l:k[1],h:k[2],o:k[3],c:k[4],v:k[5]});e=s-g}const a=[...m.values()].sort((a,b)=>a.t-b.t),o=agg(a);if(o.length>1&&(S.tf=='1W'||S.tf=='1M'||S.tf=='4h')&&a[0].t>o[0].t)o.shift();return o}
 const from=()=>{const b=TF[S.tf][0],n=Date.now(),early=Math.min(S.a,...marks.map(m=>m.t));return Math.max(Math.min(early-2*b,n-120*b),n-999*b,Date.UTC(2010,0,1))};
 async function pull(full){
  const tryBin=src=='binance'||Date.now()>retryBin;
- if(tryBin)try{const inc=!full&&src=='binance'&&C.length;const[k,t]=await Promise.all([bin(`klines?symbol=BTCUSDT&interval=${iv()}&startTime=${inc?C.at(-1).t:Math.floor(from())}&limit=1000`),bin('ticker/24hr?symbol=BTCUSDT')]);if(!k.length)throw Error('no candles');return{src:'binance',full:!inc,k:K(k),t:{p:+t.lastPrice,o:+t.openPrice,h:+t.highPrice,l:+t.lowPrice}}}catch(e){retryBin=Date.now()+6e4}
+ if(tryBin)try{const inc=!full&&src=='binance'&&C.length;const s=inc?C.at(-1).t:Math.floor(from()),[k,t]=await Promise.all([S.tf=='15s'?s15(s):bin(`klines?symbol=BTCUSDT&interval=${iv()}&startTime=${s}&limit=1000`).then(K),bin('ticker/24hr?symbol=BTCUSDT')]);if(!k.length)throw Error('no candles');return{src:'binance',full:!inc,k,t:{p:+t.lastPrice,o:+t.openPrice,h:+t.highPrice,l:+t.lowPrice}}}catch(e){retryBin=Date.now()+6e4}
  const inc=!full&&src=='coinbase'&&C.length;const[k,t]=await Promise.all([cb(inc?bucket(C.at(-1).t):from(),inc?2:4),get('https://api.exchange.coinbase.com/products/BTC-USD/stats')]);if(!k.length)throw Error('no candles');return{src:'coinbase',full:!inc,k,t:{p:+t.last,o:+t.open,h:+t.high,l:+t.low}}}
 async function load(full,refit){const g=full?++gen:gen;clearTimeout(timer);if(full&&!C.length){$('msg').hidden=false;$('mt').textContent='Loading candles…';$('retry').hidden=true}
  try{const d=await pull(full);if(g!=gen)return;const was=C.length;src=d.src;cbCoarse=src=='coinbase';
   if(d.full){C=d.k;paint(refit||!was)}else merge(d.k);
   tick=d.t;okAt=Date.now();down=false;$('msg').hidden=true;await anchorPx(g);if(g!=gen)return;price();overlay()
  }catch(e){if(g!=gen)return;down=true;if(!C.length){$('msg').hidden=false;$('mt').textContent='Could not load prices from Binance or Coinbase. '+e.message;$('retry').hidden=false}}
- status();const b=TF[S.tf][0];clearTimeout(timer);timer=setTimeout(()=>load(!C.length),b<=1e3?3e3:b<=3e5?5e3:b<=36e5?1e4:2e4)}
+ status();const b=TF[S.tf][0];clearTimeout(timer);timer=setTimeout(()=>load(!C.length),b<=15e3?3e3:b<=3e5?5e3:b<=36e5?1e4:2e4)}
 const find=t=>{let a=0,b=C.length-1,r=-1;while(a<=b){const m=(a+b)>>1;if(C[m].t<=t){r=m;a=m+1}else b=m-1}return r};
 const candle=t=>{const i=find(t);return i>=0&&t<nextOpen(C[i].t)&&t<=Date.now()?C[i]:null};
 let far={};async function anchorPx(g){const c=candle(S.a);if(c){apx=c.c;return}if(S.a>Date.now()){apx=null;return}const key=S.tf+S.a+src;if(far.key==key){apx=far.p;return}
- try{const k=src=='binance'?K(await bin(`klines?symbol=BTCUSDT&interval=${iv()}&endTime=${S.a}&limit=1`)):await cb(bucket(S.a),4,Math.min(Date.now(),nextOpen(bucket(S.a))-1));if(g!=gen)return;const x=k.at(-1);apx=x&&x.t<=S.a&&S.a<nextOpen(x.t)?x.c:null;far={key,p:apx}}catch{apx=null}}
+ try{const k=src=='binance'&&S.tf=='15s'?await s15(S.a,b15(S.a)+14999):src=='binance'?K(await bin(`klines?symbol=BTCUSDT&interval=${iv()}&endTime=${S.a}&limit=1`)):await cb(bucket(S.a),4,Math.min(Date.now(),nextOpen(bucket(S.a))-1));if(g!=gen)return;const x=k.at(-1);apx=x&&x.t<=S.a&&S.a<nextOpen(x.t)?x.c:null;far={key,p:apx}}catch{apx=null}}
 /* ---- marks ---- */
 function build(){const o=[...FIB,...(S.co?CO:[])],r=[{n:0,t:S.a}];for(const n of o){if(S.dir!='fwd')r.push({n:-n,t:at(-n)});if(S.dir!='back')r.push({n,t:at(n)})}marks=r.sort((a,b)=>a.t-b.t||a.n-b.n);
  $('tb').innerHTML=marks.map((m,i)=>`<tr><td class="${m.n>0?'up':m.n<0?'dn':''}"><b>${lb(m.n)}</b>${CO.includes(Math.abs(m.n))?'<span class="tg">COUNT</span>':''}</td><td>${ft(m.t)}</td><td class="rl"></td><td class="w pr"></td><td class="w dl"></td><td>${m.n?`<button data-i="${i}" aria-label="Set anchor at ${lb(m.n)}">◎<span class="x"> Set anchor</span></button>`:''}</td></tr>`).join('');
@@ -109,7 +113,7 @@ function build(){const o=[...FIB,...(S.co?CO:[])],r=[{n:0,t:S.a}];for(const n of
 const nextM=now=>marks.find(m=>m.n&&m.t>now);
 /* ---- chart ---- */
 const L=LightweightCharts,sec=t=>t*1e3,big=()=>TF[S.tf][0]>=864e5;
-const tick0=()=>(t,k)=>{const p=pt(sec(t));return k==0?String(p.year):k==1?MN[p.month-1]+(big()?'':' '+p.day):k==2||big()?MN[p.month-1]+' '+p.day:hms(p,S.tf=='1s')};
+const tick0=()=>(t,k)=>{const p=pt(sec(t));return k==0?String(p.year):k==1?MN[p.month-1]+(big()?'':' '+p.day):k==2||big()?MN[p.month-1]+' '+p.day:hms(p,fine())};
 const ch=L.createChart($('ch'),{autoSize:true,layout:{background:{color:'#0b0e11'},textColor:'#9aa4ae',fontFamily:'ui-monospace,Menlo,monospace',fontSize:12},grid:{vertLines:{color:'#14181d'},horzLines:{color:'#1a1f26'}},rightPriceScale:{borderColor:'#262d36'},crosshair:{mode:0},timeScale:{borderColor:'#262d36',minBarSpacing:.05,shiftVisibleRangeOnNewBar:false,timeVisible:true,tickMarkFormatter:tick0()},localization:{priceFormatter:usd,timeFormatter:t=>ft(sec(t))}});
 let lv=[];const cs=ch.addSeries(L.CandlestickSeries,{upColor:'#22c55e',downColor:'#ef4444',wickUpColor:'#22c55e',wickDownColor:'#ef4444',borderVisible:false,priceLineColor:'#9aa4ae',priceFormat:{type:'custom',formatter:usd,minMove:.01},autoscaleInfoProvider:o=>{const r=o();if(!r?.priceRange)return r;let{minValue:a,maxValue:b}=r.priceRange;const w=Math.max(b-a,1);for(const p of[apx,...lv.map(x=>x.p)])if(p!=null&&p>a-w*1.5&&p<b+w*1.5){a=Math.min(a,p);b=Math.max(b,p)}return{...r,priceRange:{minValue:a,maxValue:b}}}});
 const vs=ch.addSeries(L.HistogramSeries,{priceScaleId:'',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});vs.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});cs.priceScale().applyOptions({scaleMargins:{top:.14,bottom:.2}});
@@ -141,7 +145,7 @@ TS.subscribeVisibleLogicalRangeChange(r=>{if(!r||!C.length)return;const z=C.leng
 let hov=null;ch.subscribeCrosshairMove(p=>{hov=p.time?p.time*1e3:null;read()});
 ch.subscribeClick(p=>{if(!tapping)return;if(!p.time){$('note').hidden=false;$('note').textContent='That spot has no candle. Tap on a candle to set the anchor.';return}arm(false);setA(p.time*1e3)});
 const arm=v=>{tapping=v;$('tap').setAttribute('aria-pressed',v);$('note').hidden=!v;$('note').textContent=v?'Tap any candle to make its start time the anchor.':'';if(!v)coarse()};
-const coarse=()=>{if(tapping)return;const c=S.tf=='1s'&&cbCoarse;$('note').hidden=!c;if(c)$('note').textContent='The Coinbase backup has no 1-second candles, so the chart shows 1-minute candles. Marks still count in seconds.'};
+const coarse=()=>{if(tapping)return;const c=fine()&&cbCoarse;$('note').hidden=!c;if(c)$('note').textContent='The Coinbase backup has no '+(S.tf=='15s'?'15':'1')+'-second candles, so the chart shows 1-minute candles. Marks still count in '+(S.tf=='15s'?'15-second steps.':'seconds.')};
 function read(){const c=(hov&&C[find(hov)])||C.at(-1);if(!c)return;$('ro').innerHTML=`${ft(c.t)} · O <b>${usd(c.o)}</b> H <b>${usd(c.h)}</b> L <b>${usd(c.l)}</b> C <b class="${c.c>=c.o?'up':'dn'}">${usd(c.c)}</b> Vol <b>${c.v.toLocaleString('en-US',{maximumFractionDigits:2})}</b> BTC`}
 function overlay(){for(const l of lines)cs.removePriceLine(l);lines=[];lv=[];if(apx!=null){lines.push(cs.createPriceLine({price:apx,color:'#ffffff',lineWidth:1,lineStyle:0,title:'ANCHOR',axisLabelVisible:true}));
   if(S.fl){const i=find(S.a),k=C.slice(Math.max(0,i));if(S.a<=Date.now()&&k.length){const h=Math.max(apx,...k.map(c=>c.h)),l=Math.min(apx,...k.map(c=>c.l));for(const r of R){if(h>apx)lv.push({r,p:apx+(h-apx)*r,s:1});if(l<apx)lv.push({r,p:apx-(apx-l)*r,s:-1})}for(const v of lv)lines.push(cs.createPriceLine({price:v.p,color:v.s>0?'#f0b90b':'#a78bfa',lineWidth:1,lineStyle:2,title:`Fib ${v.s<0?'−':''}${v.r==1?'1.0':v.r}`,axisLabelVisible:true}))}}}
@@ -171,7 +175,7 @@ function moon(now){if(!ar||now>=ar.n.t)ar=arcs(now+500);if(!fz||now>fz.t+18e5)fz
 /* ---- saved anchors ---- */
 const db=new Promise((y,n)=>{const r=indexedDB.open('btcfib',1);r.onupgradeneeded=()=>r.result.createObjectStore('anchors',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}),q=async(m,f)=>{const s=(await db).transaction('anchors',m).objectStore('anchors');return new Promise((y,n)=>{const r=f(s);r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)})};
 let saved=[];const err=m=>{$('se').hidden=!m;$('se').textContent=m||''};
-async function list(){try{saved=(await q('readonly',s=>s.getAll())).sort((a,b)=>b.id-a.id);$('sv').innerHTML=saved.map(x=>`<li><button data-l="${x.id}"><b>${E(x.name)}</b><small>${ft(x.a,x.tf=='1s'||x.a%6e4>0)} · ${E(x.tf)} · ${{back:'backward',both:'both',fwd:'forward'}[x.dir]}</small></button><button data-x="${x.id}" aria-label="Delete ${E(x.name)}">✕</button></li>`).join('')||'<li class="e">No saved anchors yet. Name the current one above and press Save.</li>'}catch{err('Saved anchors could not be opened in this browser.')}}
+async function list(){try{saved=(await q('readonly',s=>s.getAll())).sort((a,b)=>b.id-a.id);$('sv').innerHTML=saved.map(x=>`<li><button data-l="${x.id}"><b>${E(x.name)}</b><small>${ft(x.a,fine(x.tf)||x.a%6e4>0)} · ${E(x.tf)} · ${{back:'backward',both:'both',fwd:'forward'}[x.dir]}</small></button><button data-x="${x.id}" aria-label="Delete ${E(x.name)}">✕</button></li>`).join('')||'<li class="e">No saved anchors yet. Name the current one above and press Save.</li>'}catch{err('Saved anchors could not be opened in this browser.')}}
 /* ---- actions ---- */
 const up=()=>document.scrollingElement.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 function change(o,top){const tf=o.tf&&o.tf!=S.tf;Object.assign(S,o);if(tf){ch.applyOptions({timeScale:{tickMarkFormatter:tick0()}});C=[];cs.setData([]);vs.setData([]);apx=null}build();lastNx=0;beat();status();load(true,true);if(top)up()}
